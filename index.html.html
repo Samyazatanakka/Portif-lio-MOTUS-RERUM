@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUBSOLO 66 — Galeria Virtual MOTUS RERUM ANARQUISTA (A-Frame)</title>
+  <!-- Biblioteca A-Frame -->
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <!-- Tailwind CSS para HUD e Modais -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fontes temáticas -->
+  <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #070609;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-punk { font-family: 'Permanent Marker', cursive; }
+    .font-mono-tech { font-family: 'Space Mono', monospace; }
+
+    /* Efeito de ruído / scanlines sutis no HUD */
+    .punk-grain {
+      background-image: radial-gradient(rgba(255, 0, 128, 0.08) 1px, transparent 0);
+      background-size: 16px 16px;
+    }
+
+    /* Efeito Neon */
+    .neon-magenta-border {
+      border-color: #ff007f;
+      box-shadow: 0 0 15px rgba(255, 0, 127, 0.45), inset 0 0 10px rgba(255, 0, 127, 0.2);
+    }
+    .neon-cyan-text {
+      color: #00f3ff;
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.75);
+    }
+    .neon-magenta-text {
+      color: #ff007f;
+      text-shadow: 0 0 12px rgba(255, 0, 127, 0.8);
+    }
+
+    /* Animação suave do modal */
+    @keyframes glitchIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-animate {
+      animation: glitchIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Botão estilo fita adesiva / punk */
+    .punk-btn {
+      transition: all 0.15s ease;
+    }
+    .punk-btn:hover {
+      transform: translateY(-2px) rotate(-0.5deg);
+    }
+    .punk-btn:active {
+      transform: translateY(1px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================== -->
+  <!-- HUD SUPERIOR & CONTROLES DE NAVEGAÇÃO                                 -->
+  <!-- ===================================================================== -->
+  <div id="hud-overlay" class="fixed inset-0 pointer-events-none z-20 flex flex-col justify-between p-3 sm:p-5">
+    
+    <!-- Barra Superior -->
+    <div class="flex flex-wrap items-start justify-between gap-2">
+      <!-- Identidade do Espaço -->
+      <div class="pointer-events-auto bg-black/80 backdrop-blur-md border border-pink-600/60 px-4 py-2.5 rounded-xl shadow-lg">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-pink-500 animate-ping"></span>
+          <h1 class="font-punk text-lg sm:text-xl tracking-wider neon-magenta-text">SUBSOLO 66</h1>
+        </div>
+        <p class="font-mono-tech text-[11px] sm:text-xs text-zinc-300 mt-0.5">
+          MOTUS RERUM ANARQUISTA • 4 OBRAS
+        </p>
+      </div>
+
+      <!-- Atalhos de Teleporte Rápido para as Obras e Bar -->
+      <div class="pointer-events-auto flex flex-wrap items-center gap-1.5 sm:gap-2 bg-black/80 backdrop-blur-md border border-cyan-500/40 p-1.5 rounded-xl">
+        <span class="font-mono-tech text-[10px] uppercase tracking-wider text-cyan-400 px-2 hidden md:inline">IR PARA:</span>
+        <button onclick="teleportTo('center')" class="punk-btn bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 px-2.5 py-1.5 rounded-lg text-xs font-mono-tech">
+          Centro
+        </button>
+        <button onclick="teleportTo(0)" class="punk-btn bg-pink-950/70 hover:bg-pink-700 text-pink-200 border border-pink-500/50 px-2.5 py-1.5 rounded-lg text-xs font-mono-tech">
+          Obra I
+        </button>
+        <button onclick="teleportTo(1)" class="punk-btn bg-cyan-950/70 hover:bg-cyan-700 text-cyan-200 border border-cyan-500/50 px-2.5 py-1.5 rounded-lg text-xs font-mono-tech">
+          Obra II
+        </button>
+        <button onclick="teleportTo(2)" class="punk-btn bg-red-950/70 hover:bg-red-700 text-red-200 border border-red-500/50 px-2.5 py-1.5 rounded-lg text-xs font-mono-tech">
+          Obra III
+        </button>
+        <button onclick="teleportTo(3)" class="punk-btn bg-amber-950/70 hover:bg-amber-700 text-amber-200 border border-amber-500/50 px-2.5 py-1.5 rounded-lg text-xs font-mono-tech">
+          Obra IV
+        </button>
+        <button onclick="teleportTo('bar')" class="punk-btn bg-purple-950/70 hover:bg-purple-700 text-purple-200 border border-purple-500/50 px-2.5 py-1.5 rounded-lg text-xs font-mono-tech">
+          Balcão
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra Inferior: Instruções & Controles Touch para Mobile -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+      <!-- Dicas de Controle -->
+      <div class="pointer-events-auto bg-black/80 backdrop-blur-md border border-zinc-800 px-3.5 py-2 rounded-xl text-xs font-mono-tech text-zinc-300 flex items-center gap-3">
+        <span><strong class="text-cyan-400">WASD / Setas:</strong> Andar</span>
+        <span class="text-zinc-600">|</span>
+        <span><strong class="text-pink-400">Arrastar Mouse:</strong> Olhar</span>
+        <span class="text-zinc-600">|</span>
+        <span><strong class="text-amber-400">Clique / Mira:</strong> Inspecionar Obra</span>
+      </div>
+
+      <!-- Controles Direcionais Touch (Visível principalmente em telas menores / tablets) -->
+      <div class="pointer-events-auto flex items-center gap-2 sm:hidden bg-black/80 border border-zinc-700 p-2 rounded-xl">
+        <button id="btn-move-back" class="bg-zinc-800 active:bg-pink-600 text-white px-3 py-2 rounded-lg font-mono-tech text-xs">▼ Trás</button>
+        <button id="btn-move-fwd" class="bg-pink-700 active:bg-pink-500 text-white px-4 py-2 rounded-lg font-mono-tech text-xs font-bold">▲ Avançar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL HUD DE INSPEÇÃO DA OBRA DE ARTE                                 -->
+  <!-- ===================================================================== -->
+  <div id="artwork-modal" class="hidden fixed inset-0 z-40 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="modal-animate punk-grain bg-zinc-950 border-2 neon-magenta-border rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[90vh]">
+      
+      <!-- Visualização Ampliada da Obra -->
+      <div class="md:w-1/2 bg-black p-4 sm:p-6 flex items-center justify-center border-b md:border-b-0 md:border-r border-zinc-800 relative">
+        <div class="relative p-2 bg-zinc-900 border border-zinc-700 rounded-lg shadow-inner">
+          <img id="modal-art-preview" referrerpolicy="no-referrer" src="" alt="Visualização ampliada da obra" class="max-h-[45vh] md:max-h-[62vh] w-auto object-contain rounded" />
+          <span id="modal-art-badge" class="absolute -top-3 -left-3 bg-pink-600 text-white font-mono-tech text-[11px] font-bold px-2.5 py-0.5 rounded shadow uppercase">
+            OBRA #01
+          </span>
+        </div>
+      </div>
+
+      <!-- Ficha Técnica e Ações -->
+      <div class="md:w-1/2 p-5 sm:p-7 flex flex-col justify-between overflow-y-auto">
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p id="modal-art-style" class="font-mono-tech text-xs uppercase tracking-widest text-cyan-400 mb-1">
+                TÉCNICA MISTA / STENCIL
+              </p>
+              <h2 id="modal-art-title" class="font-punk text-2xl sm:text-3xl text-white tracking-wide leading-tight">
+                Título da Obra
+              </h2>
+            </div>
+            <button onclick="closeArtworkModal()" aria-label="Fechar janela" class="bg-zinc-900 hover:bg-pink-600 text-zinc-300 hover:text-white border border-zinc-700 w-9 h-9 rounded-xl flex items-center justify-center font-bold text-lg transition">
+              ✕
+            </button>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center gap-2 text-xs font-mono-tech">
+            <span class="bg-zinc-900 border border-zinc-700 text-pink-400 px-2.5 py-1 rounded-md">
+              Artista: <strong id="modal-art-artist" class="text-white">Nome</strong>
+            </span>
+            <span id="modal-art-year" class="bg-zinc-900 border border-zinc-700 text-zinc-300 px-2.5 py-1 rounded-md">
+              2563
+            </span>
+          </div>
+
+          <div class="mt-5 border-t border-zinc-800 pt-4">
+            <h3 class="font-mono-tech text-xs uppercase text-zinc-400 mb-2">Manifesto &amp; Conceito</h3>
+            <p id="modal-art-desc" class="text-zinc-200 text-sm sm:text-base leading-relaxed">
+              Descrição detalhada da obra.
+            </p>
+          </div>
+
+          <div class="mt-4 bg-zinc-900/90 border-l-4 border-cyan-400 p-3 rounded-r-lg">
+            <p id="modal-art-quote" class="font-mono-tech italic text-xs text-cyan-200">
+              "Citação underground"
+            </p>
+          </div>
+        </div>
+
+        <!-- Botões de Ação no Modal -->
+        <div class="mt-6 pt-4 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+          <button id="modal-teleport-btn" class="punk-btn flex-1 bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm font-mono-tech uppercase tracking-wider shadow-lg shadow-cyan-500/20">
+            ⚡ Focar em Frente à Obra
+          </button>
+          <button onclick="closeArtworkModal()" class="punk-btn bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold py-2.5 px-4 rounded-xl text-xs sm:text-sm font-mono-tech">
+            Voltar ao Bar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CENA VIRTUAL 3D A-FRAME                                               -->
+  <!-- ===================================================================== -->
+  <a-scene
+    id="punk-scene"
+    renderer="antialias: true; colorManagement: true; toneMapping: ACESFilmic; exposure: 1.05"
+    fog="type: exponential; color: #09060d; density: 0.042"
+    vr-mode-ui="enabled: true"
+    cursor="rayOrigin: mouse; fuse: false"
+    raycaster="objects: .clickable"
+  >
+    <!-- Assets da cena -->
+    <a-assets id="scene-assets"></a-assets>
+
+    <!-- =================================================================== -->
+    <!-- JOGADOR / CÂMERA COM CONTROLES WASD + CURSOR VR/GAZE                -->
+    <!-- =================================================================== -->
+    <a-entity id="player-rig" position="0 0 3.2" rotation="0 0 0">
+      <a-camera
+        id="main-camera"
+        position="0 1.65 0"
+        look-controls="pointerLockEnabled: false"
+        wasd-controls="acceleration: 28"
+      >
+        <a-entity
+          id="gaze-cursor"
+          cursor="fuse: true; fuseTimeout: 1300"
+          position="0 0 -1"
+          geometry="primitive: ring; radiusInner: 0.011; radiusOuter: 0.018"
+          material="color: #00f3ff; shader: flat; opacity: 0.85"
+          raycaster="objects: .clickable"
+          animation__fusing="property: scale; startEvents: fusing; easing: easeInCubic; dur: 1300; from: 1 1 1; to: 0.4 0.4 0.4"
+          animation__reset="property: scale; startEvents: mouseleave; dur: 150; to: 1 1 1"
+        ></a-entity>
+      </a-camera>
+    </a-entity>
+
+    <!-- =================================================================== -->
+    <!-- ILUMINAÇÃO ATMOSFÉRICA PUNK (NEON MAGENTA, CIANO, VERMELHO + SPOTS)  -->
+    <!-- =================================================================== -->
+    <a-light type="ambient" color="#22162e" intensity="0.65"></a-light>
+
+    <a-light type="point" color="#ff007f" intensity="1.8" distance="14" position="-5.2 3.3 -2"></a-light>
+    <a-light type="point" color="#00f3ff" intensity="1.7" distance="14" position="5.2 3.3 -2"></a-light>
+    <a-light type="point" color="#ff1e27" intensity="1.5" distance="12" position="0 3.2 -7.2"></a-light>
+    <a-light type="point" color="#9d00ff" intensity="1.2" distance="12" position="0 3.0 5.5"></a-light>
+
+    <!-- =================================================================== -->
+    <!-- ESTRUTURA ARQUITETÔNICA DO BAR PUNK (PISO, TETO, PAREDES)           -->
+    <!-- =================================================================== -->
+    <a-entity id="architecture">
+      <a-plane
+        id="floor-mesh"
+        position="0 0 0"
+        rotation="-90 0 0"
+        width="14"
+        height="18"
+        material="roughness: 0.85; metalness: 0.15; repeat: 4 5"
+      ></a-plane>
+
+      <a-plane
+        position="0 4.4 0"
+        rotation="90 0 0"
+        width="14"
+        height="18"
+        material="color: #0b0a0e; roughness: 0.95"
+      ></a-plane>
+
+      <a-box position="0 4.25 -5" width="14" height="0.28" depth="0.3" color="#16141c" metalness="0.7" roughness="0.4"></a-box>
+      <a-box position="0 4.25 0" width="14" height="0.28" depth="0.3" color="#16141c" metalness="0.7" roughness="0.4"></a-box>
+      <a-box position="0 4.25 5" width="14" height="0.28" depth="0.3" color="#16141c" metalness="0.7" roughness="0.4"></a-box>
+
+      <a-cylinder position="-3.8 3.95 0" rotation="90 0 0" radius="0.24" height="17.5" color="#25262e" metalness="0.8" roughness="0.35"></a-cylinder>
+
+      <a-box id="wall-left" position="-6.8 2.2 0" width="0.4" height="4.4" depth="18" material="roughness: 0.9; metalness: 0.05"></a-box>
+      <a-box id="wall-right" position="6.8 2.2 0" width="0.4" height="4.4" depth="18" material="roughness: 0.9; metalness: 0.05"></a-box>
+      <a-box id="wall-back" position="0 2.2 -8.8" width="14" height="4.4" depth="0.4" material="roughness: 0.9; metalness: 0.05"></a-box>
+      <a-box id="wall-front" position="0 2.2 8.8" width="14" height="4.4" depth="0.4" material="roughness: 0.9; metalness: 0.05"></a-box>
+
+      <a-box position="-6.55 2.2 -4.2" width="0.35" height="4.4" depth="0.45" color="#141118" roughness="0.9"></a-box>
+      <a-box position="-6.55 2.2 3.8" width="0.35" height="4.4" depth="0.45" color="#141118" roughness="0.9"></a-box>
+      <a-box position="6.55 2.2 -4.2" width="0.35" height="4.4" depth="0.45" color="#141118" roughness="0.9"></a-box>
+      <a-box position="6.55 2.2 3.8" width="0.35" height="4.4" depth="0.45" color="#141118" roughness="0.9"></a-box>
+    </a-entity>
+
+    <!-- =================================================================== -->
+    <!-- LETREIROS NEON E TUBOS LUMINOSOS NAS PAREDES                        -->
+    <!-- =================================================================== -->
+    <a-entity id="neon-decor">
+      <a-plane id="neon-sign-bar" position="0 3.45 -8.55" width="4.4" height="1.15" material="shader: flat; transparent: true"></a-plane>
+
+      <a-cylinder position="-6.55 3.85 -1.8" rotation="90 0 0" radius="0.025" height="5.5" material="color: #ff007f; emissive: #ff007f; emissiveIntensity: 2.5"></a-cylinder>
+      <a-cylinder position="6.55 3.85 -1.8" rotation="90 0 0" radius="0.025" height="5.5" material="color: #00f3ff; emissive: #00f3ff; emissiveIntensity: 2.5"></a-cylinder>
+
+      <a-plane id="neon-sign-front" position="0 2.5 8.55" rotation="0 180 0" width="3.2" height="1.6" material="shader: flat; transparent: true"></a-plane>
+    </a-entity>
+
+    <!-- =================================================================== -->
+    <!-- CONTAINER DINÂMICO DAS 4 OBRAS DE ARTE, MOLDURAS E PLACAS           -->
+    <!-- =================================================================== -->
+    <a-entity id="gallery-artworks"></a-entity>
+
+    <!-- =================================================================== -->
+    <!-- DECORAÇÃO DE PAREDE: PÔSTERES PUNK, LAMBE-LAMBES, ADESIVOS, GRAFITE -->
+    <!-- =================================================================== -->
+    <a-entity id="wall-street-art"></a-entity>
+
+    <!-- =================================================================== -->
+    <!-- BALCÃO DO BAR PUNK RÚSTICO, PRATELEIRAS, GARRAFAS, COPOS & BANQUETAS-->
+    <!-- =================================================================== -->
+    <a-entity id="punk-bar-area" position="0 0 -6.4">
+      <a-box position="0 0.55 0" width="6.2" height="1.1" depth="0.95" color="#1c130e" roughness="0.85"></a-box>
+      <a-box position="0 0.52 0.49" width="5.9" height="0.88" depth="0.04" color="#27242b" metalness="0.65" roughness="0.45"></a-box>
+      <a-box position="0 1.13 0.04" width="6.45" height="0.08" depth="1.15" color="#2d1a10" roughness="0.45" metalness="0.1"></a-box>
+      <a-cylinder position="0 0.22 0.62" rotation="0 0 90" radius="0.03" height="6.1" color="#4a4852" metalness="0.85" roughness="0.3"></a-cylinder>
+
+      <a-box position="0 1.55 -2.1" width="5.4" height="0.06" depth="0.35" color="#1a120d"></a-box>
+      <a-box position="0 2.25 -2.1" width="5.4" height="0.06" depth="0.35" color="#1a120d"></a-box>
+      <a-box position="0 1.51 -2.05" width="5.2" height="0.02" depth="0.05" material="color: #ff007f; emissive: #ff007f; emissiveIntensity: 2"></a-box>
+      <a-box position="0 2.21 -2.05" width="5.2" height="0.02" depth="0.05" material="color: #00f3ff; emissive: #00f3ff; emissiveIntensity: 2"></a-box>
+
+      <a-entity id="bar-props"></a-entity>
+    </a-entity>
+
+    <!-- =================================================================== -->
+    <!-- SISTEMA DE SOM UNDERGROUND (CAIXAS DE SOM E SUBWOOFERS EMPILHADOS)  -->
+    <!-- =================================================================== -->
+    <a-entity id="sound-system">
+      <a-entity position="-4.5 0 -7.6" rotation="0 22 0">
+        <a-box position="0 0.55 0" width="1.15" height="1.1" depth="0.95" color="#121116" roughness="0.8"></a-box>
+        <a-cylinder position="0 0.55 0.48" rotation="90 0 0" radius="0.38" height="0.04" color="#1e1d24"></a-cylinder>
+        <a-torus position="0 0.55 0.5" radius="0.38" radius-tubular="0.025" color="#ff007f" emissive="#ff007f" emissiveIntensity="0.8"></a-torus>
+        <a-box position="0 1.55 0" width="0.95" height="0.85" depth="0.8" color="#16151c" roughness="0.75"></a-box>
+        <a-cylinder position="0 1.45 0.41" rotation="90 0 0" radius="0.24" height="0.03" color="#26252e"></a-cylinder>
+        <a-box position="0 1.82 0.41" width="0.45" height="0.16" depth="0.04" color="#0d0c10"></a-box>
+      </a-entity>
+
+      <a-entity position="4.5 0 -7.6" rotation="0 -22 0">
+        <a-box position="0 0.55 0" width="1.15" height="1.1" depth="0.95" color="#121116" roughness="0.8"></a-box>
+        <a-cylinder position="0 0.55 0.48" rotation="90 0 0" radius="0.38" height="0.04" color="#1e1d24"></a-cylinder>
+        <a-torus position="0 0.55 0.5" radius="0.38" radius-tubular="0.025" color="#00f3ff" emissive="#00f3ff" emissiveIntensity="0.8"></a-torus>
+        <a-box position="0 1.55 0" width="0.95" height="0.85" depth="0.8" color="#16151c" roughness="0.75"></a-box>
+        <a-cylinder position="0 1.45 0.41" rotation="90 0 0" radius="0.24" height="0.03" color="#26252e"></a-cylinder>
+        <a-box position="0 1.82 0.41" width="0.45" height="0.16" depth="0.04" color="#0d0c10"></a-box>
+      </a-entity>
+
+      <a-entity position="-3.4 0 2.2">
+        <a-cylinder position="0 0.52 0" radius="0.36" height="1.04" color="#2b1914" metalness="0.5" roughness="0.7"></a-cylinder>
+        <a-torus position="0 0.85 0" rotation="90 0 0" radius="0.365" radius-tubular="0.015" color="#141317"></a-torus>
+        <a-torus position="0 0.22 0" rotation="90 0 0" radius="0.365" radius-tubular="0.015" color="#141317"></a-torus>
+      </a-entity>
+      <a-entity position="3.5 0 -1.2">
+        <a-cylinder position="0 0.52 0" radius="0.36" height="1.04" color="#17222b" metalness="0.5" roughness="0.7"></a-cylinder>
+        <a-torus position="0 0.85 0" rotation="90 0 0" radius="0.365" radius-tubular="0.015" color="#141317"></a-torus>
+        <a-torus position="0 0.22 0" rotation="90 0 0" radius="0.365" radius-tubular="0.015" color="#141317"></a-torus>
+      </a-entity>
+    </a-entity>
+
+  </a-scene>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPT PRINCIPAL: TEXTURAS PROCEDURAIS, OBRAS E INTERATIVIDADE        -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * DADOS DAS QUATRO OBRAS DA EXPOSIÇÃO "SUBSOLO 66" — MOTUS RERUM
+     */
+    const ARTWORKS_DATA = [
+      {
+        id: 0,
+        code: "OBRA #01",
+        title: "Tipografia de pele",
+        artist: "Motus Rerum",
+        year: "2563",
+        style: "Realizada a partir de vetores e rascunhos desenhados, ADOBE ILLU",
+        accentColor: "#ff007f",
+        spotColor: "#ff85c0",
+        driveId: "1iDDPB2b1qfI7e24lafEbOK96crZhW04B",
+        driveThumbUrl: "https://lh3.googleusercontent.com/d/1iDDPB2b1qfI7e24lafEbOK96crZhW04B",
+        driveDirectUrl: "https://drive.google.com/uc?export=view&id=1iDDPB2b1qfI7e24lafEbOK96crZhW04B",
+        description: "Esta é a composição que originou a marca em gravações mágicas utilizadas pelo grupo rebelde Motus Rerum, onde o uso indevido está na anatomia de asas de morcego, estas encontradas nos dragões regentes da Casa Signorus, qual vivem para se rebelarem. Cada letra surge de um dedo ou estrutura da asa, formando o nome da própria casa que rejeitam. Em vista de Devildom possuir língua e formalidade própria, estes recriam para encontrar dentro destes líderes, a arma para enfrentá-los.",
+        quote: "“Nas carnes fumegantes, há de caber a ponta de aço.”",
+        wallPos: { x: -6.56, y: 2.15, z: -2.2 },
+        wallRot: { x: 0, y: 90, z: 0 },
+        viewPos: { x: -3.6, y: 0, z: -2.2 },
+        viewRot: { x: 0, y: 90, z: 0 }
+      },
+      {
+        id: 1,
+        code: "OBRA #02",
+        title: "LOGOTIPO - MOTUS RERUM",
+        artist: "Motus Rerum",
+        year: "2565",
+        style: "Realizada a partir de vetores e rascunhos desenhados, ADOBE ILLU",
+        accentColor: "#00f3ff",
+        spotColor: "#8cf9ff",
+        driveId: "1KTI5m44dzfYAcPIpW688qhgUXHbiGa8G",
+        driveThumbUrl: "https://lh3.googleusercontent.com/d/1KTI5m44dzfYAcPIpW688qhgUXHbiGa8G",
+        driveDirectUrl: "https://drive.google.com/uc?export=view&id=1KTI5m44dzfYAcPIpW688qhgUXHbiGa8G",
+        description: "Este é o símbolo do grupo, o dragão da Casa Signorus monarca e a espada dos rebeldes - a princípio traria o realismo de obras humanas antigas, mas pensou que utilizar a forma de comunicação e identificação moderna (simplista) poderia ser efetiva em enganar e atrair mais aliados. As cores na criatura e na composição são claramente referentes à bandeira/brasão da Casa real Signorus que rege Devildom, mais uma vez utilizando da face do inimigo para atacar.",
+        quote: "“A escolha para aqueles que ora foram queimados dentro de seu lar.”",
+        wallPos: { x: -6.56, y: 2.15, z: 1.8 },
+        wallRot: { x: 0, y: 90, z: 0 },
+        viewPos: { x: -3.6, y: 0, z: 1.8 },
+        viewRot: { x: 0, y: 90, z: 0 }
+      },
+      {
+        id: 2,
+        code: "OBRA #03",
+        title: "SIGNORUS N.02",
+        artist: "Motus Rerum",
+        year: "2567",
+        style: "Realizada a partir de sobreposições de imagens + tipografia estilizada. ADOBE ILLU/PHOTO",
+        accentColor: "#ff2a2a",
+        spotColor: "#ff9e80",
+        driveId: "1JyIrWFEDpqe2DLopCPA7pXC0Stqh-lVK",
+        driveThumbUrl: "https://lh3.googleusercontent.com/d/1JyIrWFEDpqe2DLopCPA7pXC0Stqh-lVK",
+        driveDirectUrl: "https://drive.google.com/uc?export=view&id=1JyIrWFEDpqe2DLopCPA7pXC0Stqh-lVK",
+        description: "Esta obra é a primeira divulgação/chamada do grupo Motus Rerum para aqueles interessados em se juntar ao manifesto e protesto proposto - onde a fera aparece com a espada em sua garganta, referente ao logo identitário do grupo e sua visão. Com a frase 'USQUE AD DENTES INFIGENS.'",
+        quote: "“Nem mesmo a mais grossa parede de escamas suportará nossas presas.”",
+        wallPos: { x: 6.56, y: 2.15, z: -2.2 },
+        wallRot: { x: 0, y: -90, z: 0 },
+        viewPos: { x: 3.6, y: 0, z: -2.2 },
+        viewRot: { x: 0, y: -90, z: 0 }
+      },
+      {
+        id: 3,
+        code: "OBRA #04",
+        title: "SIGNORUS N.01",
+        artist: "Motus Rerum",
+        year: "2566",
+        style: "Realizada a partir de sobreposições de imagens + tipografia estilizada. ADOBE ILLU/PHOTO",
+        accentColor: "#ffbe0b",
+        spotColor: "#ffe28a",
+        driveId: "1gbTGb4L65RWD6umFyac-9tZub8AIHoPu",
+        driveThumbUrl: "https://lh3.googleusercontent.com/d/1gbTGb4L65RWD6umFyac-9tZub8AIHoPu",
+        driveDirectUrl: "https://drive.google.com/uc?export=view&id=1gbTGb4L65RWD6umFyac-9tZub8AIHoPu",
+        description: "Esta obra é um dos formatos de manifesto do grupo Motus Rerum - onde a fera vibrante é a grande catalisadora da cobiça e fogo descontrolado. Com as frases 'MORDEMUS QUIDEM' e 'CONTRA OMNES FORMAS IMPERII'.",
+        quote: "“Sem vitória, sem asas.”",
+        wallPos: { x: 6.56, y: 2.15, z: 1.8 },
+        wallRot: { x: 0, y: -90, z: 0 },
+        viewPos: { x: 3.6, y: 0, z: 1.8 },
+        viewRot: { x: 0, y: -90, z: 0 }
+      }
+    ];
+
+    let activeArtworkIndex = 0;
+
+    function createBrickWallTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#0c0a0f';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const rows = 12;
+      const cols = 8;
+      const brickH = canvas.height / rows;
+      const brickW = canvas.width / cols;
+
+      for (let r = 0; r < rows; r++) {
+        const offset = (r % 2 === 0) ? 0 : brickW * 0.5;
+        for (let c = -1; c <= cols; c++) {
+          const x = c * brickW + offset;
+          const y = r * brickH;
+
+          const shade = 20 + Math.floor(Math.random() * 18);
+          const redTint = shade + Math.floor(Math.random() * 10);
+          ctx.fillStyle = `rgb(${redTint}, ${shade - 2}, ${shade + 4})`;
+          ctx.fillRect(x + 3, y + 3, brickW - 6, brickH - 6);
+
+          for (let i = 0; i < 18; i++) {
+            ctx.fillStyle = Math.random() > 0.5 ? 'rgba(0,0,0,0.35)' : 'rgba(255,255,255,0.03)';
+            ctx.fillRect(
+              x + 4 + Math.random() * (brickW - 10),
+              y + 4 + Math.random() * (brickH - 10),
+              3, 3
+            );
+          }
+        }
+      }
+
+      for (let i = 0; i < 25; i++) {
+        const gx = Math.random() * canvas.width;
+        const gy = Math.random() * canvas.height;
+        const rad = 40 + Math.random() * 110;
+        const grad = ctx.createRadialGradient(gx, gy, 5, gx, gy, rad);
+        grad.addColorStop(0, 'rgba(0, 0, 0, 0.45)');
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      return canvas.toDataURL('image/jpeg', 0.88);
+    }
+
+    function createFloorTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#121016';
+      ctx.fillRect(0, 0, 512, 512);
+
+      for (let i = 0; i < 450; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const size = 2 + Math.random() * 18;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.4)';
+        ctx.beginPath();
+        ctx.arc(x, y, size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const neonColors = ['rgba(255,0,127,0.05)', 'rgba(0,243,255,0.05)'];
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = neonColors[i % 2];
+        ctx.beginPath();
+        ctx.ellipse(Math.random() * 512, Math.random() * 512, 60, 25, Math.random() * Math.PI, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      return canvas.toDataURL('image/jpeg', 0.85);
+    }
+
+    /**
+     * Fallback procedural caso alguma URL do Google Drive falhe por CORS ou permissão offline
+     */
+    function generateArtworkFallbackCanvas(index) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 1000;
+      const ctx = canvas.getContext('2d');
+
+      if (index === 0) {
+        const bgGrad = ctx.createLinearGradient(0, 0, 800, 1000);
+        bgGrad.addColorStop(0, '#271419');
+        bgGrad.addColorStop(0.5, '#190d12');
+        bgGrad.addColorStop(1, '#0e080b');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 800, 1000);
+
+        ctx.strokeStyle = 'rgba(255, 110, 165, 0.35)';
+        ctx.lineWidth = 2.5;
+        const joints = [
+          { x: 160, y: 820 },
+          { x: 260, y: 220 },
+          { x: 430, y: 170 },
+          { x: 610, y: 260 },
+          { x: 680, y: 490 },
+          { x: 560, y: 740 }
+        ];
+        ctx.beginPath();
+        joints.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+
+        joints.forEach(pt => {
+          ctx.beginPath();
+          ctx.moveTo(160, 820);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+          ctx.fillStyle = '#ff007f';
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 7, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.fillStyle = '#f4e8ec';
+        ctx.font = 'bold 64px serif';
+        ctx.fillText('ELARVE', 90, 145);
+
+        ctx.fillStyle = '#ff7ab8';
+        ctx.font = 'italic 28px monospace';
+        ctx.fillText('Anatomia - rascunhos', 94, 190);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 78px sans-serif';
+        ctx.fillText('SIGNORUS', 90, 520);
+
+        ctx.fillStyle = '#ffd1e6';
+        ctx.font = 'bold 58px serif';
+        ctx.fillText('EKALVERTE', 90, 875);
+
+      } else if (index === 1) {
+        ctx.fillStyle = '#0d0c11';
+        ctx.fillRect(0, 0, 800, 1000);
+
+        ctx.fillStyle = '#3b1212';
+        ctx.beginPath();
+        ctx.moveTo(350, 250);
+        ctx.quadraticCurveTo(540, 210, 740, 230);
+        ctx.lineTo(690, 310);
+        ctx.quadraticCurveTo(510, 330, 360, 340);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#c8a790';
+        ctx.beginPath();
+        ctx.moveTo(110, 480);
+        ctx.lineTo(560, 480);
+        ctx.lineTo(560, 760);
+        ctx.lineTo(440, 760);
+        ctx.lineTo(440, 620);
+        ctx.lineTo(290, 620);
+        ctx.lineTo(290, 900);
+        ctx.lineTo(190, 900);
+        ctx.lineTo(190, 560);
+        ctx.lineTo(110, 520);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#14151f';
+        ctx.save();
+        ctx.translate(290, 520);
+        ctx.rotate(-0.28);
+        ctx.fillRect(-24, -420, 48, 660);
+        ctx.fillRect(-85, 190, 170, 28);
+        ctx.fillRect(-20, 218, 40, 140);
+        ctx.restore();
+
+        ctx.fillStyle = '#9e1b2c';
+        ctx.beginPath();
+        ctx.moveTo(130, 220);
+        ctx.lineTo(430, 240);
+        ctx.lineTo(510, 340);
+        ctx.lineTo(430, 430);
+        ctx.lineTo(150, 400);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 28px monospace';
+        ctx.fillText('LOGOTIPO - MOTUS RERUM', 65, 960);
+
+      } else if (index === 2) {
+        const grad = ctx.createLinearGradient(0, 0, 800, 1000);
+        grad.addColorStop(0, '#c92a3d');
+        grad.addColorStop(0.65, '#b8254a');
+        grad.addColorStop(1, '#4b236e');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 800, 1000);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 24px serif';
+        ctx.fillText('Usque ad dentes infigens', 46, 56);
+        ctx.fillText('Usque ad dentes infigens', 420, 956);
+
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, 800, 1000);
+        grad.addColorStop(0, '#18090c');
+        grad.addColorStop(0.5, '#3d0c16');
+        grad.addColorStop(1, '#0d070a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 800, 1000);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 54px serif';
+        ctx.fillText('mordemus quidem', 72, 185);
+
+        ctx.fillStyle = '#ffbe0b';
+        ctx.font = '900 175px sans-serif';
+        ctx.fillText('なお', 225, 540);
+
+        ctx.fillStyle = '#ffe599';
+        ctx.font = 'bold 34px serif';
+        ctx.fillText('contra omnes formas imperii', 72, 845);
+      }
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(8, 8, 784, 984);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function generatePlaqueTexture(art) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 340;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#111015';
+      ctx.fillRect(0, 0, 512, 340);
+
+      ctx.strokeStyle = art.accentColor;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(8, 8, 496, 324);
+
+      ctx.fillStyle = art.accentColor;
+      ctx.font = 'bold 24px monospace';
+      ctx.fillText(`${art.code}  •  ${art.year}`, 28, 52);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 32px sans-serif';
+      ctx.fillText(art.title, 28, 102);
+
+      ctx.fillStyle = '#a1a1aa';
+      ctx.font = 'bold 24px monospace';
+      ctx.fillText(`Artista: ${art.artist}`, 28, 144);
+
+      ctx.fillStyle = '#27272a';
+      ctx.fillRect(28, 165, 456, 3);
+
+      ctx.fillStyle = '#e4e4e7';
+      ctx.font = '20px sans-serif';
+      wrapText(ctx, art.description, 28, 202, 456, 26, 3);
+
+      ctx.fillStyle = '#00f3ff';
+      ctx.font = 'bold 19px monospace';
+      ctx.fillText('[ CLIQUE NA OBRA PARA AMPLIAR ]', 28, 308);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const words = text.split(' ');
+      let line = '';
+      let lineCount = 0;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          lineCount++;
+          if (lineCount >= maxLines) {
+            ctx.fillText(line.trim() + '...', x, y);
+            return;
+          }
+          ctx.fillText(line, x, y);
+          line = words[n] + ' ';
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    function generateNeonSignTexture(mainText, subText, color1, color2) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 280;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, 1024, 280);
+
+      ctx.save();
+      ctx.shadowColor = color1;
+      ctx.shadowBlur = 24;
+      ctx.strokeStyle = color1;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(24, 24, 976, 232);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 94px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(mainText, 512, 138);
+
+      ctx.shadowColor = color2;
+      ctx.fillStyle = color2;
+      ctx.font = 'bold 34px monospace';
+      ctx.fillText(subText, 512, 205);
+      ctx.restore();
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function generatePosterTexture(title, subtitle, bg, fg) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 360;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 256, 360);
+
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(12, 12, 232, 336);
+
+      ctx.fillStyle = fg;
+      ctx.font = '900 36px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, 128, 120);
+
+      ctx.fillRect(40, 150, 176, 6);
+
+      ctx.font = 'bold 22px monospace';
+      ctx.fillText(subtitle, 128, 210);
+      ctx.fillText('ENTRADA FRANCA', 128, 290);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    /**
+     * Carrega a imagem PNG do Google Drive tanto para o Modal (sem bloqueio CORS)
+     * quanto para a textura WebGL 3D (com tentativa de endpoints CORS e proxy fallback)
+     */
+    function getDriveUrls(driveId) {
+      return [
+        `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`,
+        `https://lh3.googleusercontent.com/d/${driveId}=w1600`,
+        `https://drive.google.com/uc?export=view&id=${driveId}`
+      ];
+    }
+
+    function bindArtworkTextureWithFallback(art, idx, canvasPlane) {
+      const urls = getDriveUrls(art.driveId);
+      const fallbackDataUrl = generateArtworkFallbackCanvas(idx);
+
+      // Para o Modal (<img> HTML comum sem crossorigin), a primeira URL do Drive carrega direto
+      art.driveUrls = urls;
+      art.previewUrl = urls[0];
+      art.fallbackUrl = fallbackDataUrl;
+
+      // Para o WebGL 3D (A-Frame), precisamos de uma imagem carregada com crossOrigin = 'anonymous'
+      const corsCandidates = [
+        `https://lh3.googleusercontent.com/d/${art.driveId}=w1600`,
+        `https://drive.google.com/thumbnail?id=${art.driveId}&sz=w1600`,
+        `https://corsproxy.io/?${encodeURIComponent(`https://drive.google.com/uc?export=download&id=${art.driveId}`)}`
+      ];
+
+      let attempt = 0;
+      const tryLoadWebGLTexture = () => {
+        if (attempt >= corsCandidates.length) {
+          canvasPlane.setAttribute('material', `src: url(${fallbackDataUrl}); roughness: 0.45; metalness: 0.05`);
+          return;
+        }
+
+        const testImg = new Image();
+        testImg.crossOrigin = 'anonymous';
+        testImg.referrerPolicy = 'no-referrer';
+        const currentUrl = corsCandidates[attempt++];
+
+        testImg.onload = () => {
+          if (testImg.naturalWidth > 0) {
+            try {
+              // Converte via canvas local para garantir compatibilidade total com A-Frame/WebGL
+              const offscreen = document.createElement('canvas');
+              offscreen.width = testImg.naturalWidth;
+              offscreen.height = testImg.naturalHeight;
+              const octx = offscreen.getContext('2d');
+              octx.drawImage(testImg, 0, 0);
+              const safeDataUrl = offscreen.toDataURL('image/png');
+              art.previewUrl = safeDataUrl;
+              canvasPlane.setAttribute('material', `src: url(${safeDataUrl}); roughness: 0.45; metalness: 0.05; transparent: true`);
+            } catch (err) {
+              canvasPlane.setAttribute('material', `src: url(${currentUrl}); roughness: 0.45; metalness: 0.05; transparent: true`);
+            }
+          } else {
+            tryLoadWebGLTexture();
+          }
+        };
+
+        testImg.onerror = () => {
+          tryLoadWebGLTexture();
+        };
+
+        testImg.src = currentUrl;
+      };
+
+      tryLoadWebGLTexture();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const brickTex = createBrickWallTexture();
+      const floorTex = createFloorTexture();
+
+      document.getElementById('floor-mesh').setAttribute('material', `src: url(${floorTex}); roughness: 0.85; metalness: 0.15; repeat: 4 5`);
+      ['wall-left', 'wall-right', 'wall-back', 'wall-front'].forEach(id => {
+        const repeatVal = (id === 'wall-left' || id === 'wall-right') ? '4 1' : '3 1';
+        document.getElementById(id).setAttribute('material', `src: url(${brickTex}); roughness: 0.9; metalness: 0.05; repeat: ${repeatVal}`);
+      });
+
+      const barNeonTex = generateNeonSignTexture('SUBSOLO 66', 'MOTUS RERUM • GALERIA UNDERGROUND', '#ff007f', '#00f3ff');
+      document.getElementById('neon-sign-bar').setAttribute('material', `src: url(${barNeonTex}); shader: flat; transparent: true`);
+
+      const frontNeonTex = generateNeonSignTexture('MOTUS RERUM', 'RESISTÊNCIA CULTURAL', '#00f3ff', '#ff007f');
+      document.getElementById('neon-sign-front').setAttribute('material', `src: url(${frontNeonTex}); shader: flat; transparent: true`);
+
+      const galleryContainer = document.getElementById('gallery-artworks');
+
+      ARTWORKS_DATA.forEach((art, idx) => {
+        const plaqueDataUrl = generatePlaqueTexture(art);
+
+        const wrapper = document.createElement('a-entity');
+        wrapper.setAttribute('position', `${art.wallPos.x} ${art.wallPos.y} ${art.wallPos.z}`);
+        wrapper.setAttribute('rotation', `${art.wallRot.x} ${art.wallRot.y} ${art.wallRot.z}`);
+
+        const frameOuter = document.createElement('a-box');
+        frameOuter.setAttribute('width', '1.78');
+        frameOuter.setAttribute('height', '2.18');
+        frameOuter.setAttribute('depth', '0.12');
+        frameOuter.setAttribute('color', '#121116');
+        frameOuter.setAttribute('metalness', '0.6');
+        frameOuter.setAttribute('roughness', '0.4');
+        wrapper.appendChild(frameOuter);
+
+        const frameNeon = document.createElement('a-box');
+        frameNeon.setAttribute('position', '0 0 0.045');
+        frameNeon.setAttribute('width', '1.66');
+        frameNeon.setAttribute('height', '2.06');
+        frameNeon.setAttribute('depth', '0.05');
+        frameNeon.setAttribute('material', `color: ${art.accentColor}; emissive: ${art.accentColor}; emissiveIntensity: 0.9`);
+        wrapper.appendChild(frameNeon);
+
+        // Plano da obra na parede 3D
+        const canvasPlane = document.createElement('a-plane');
+        canvasPlane.setAttribute('position', '0 0 0.075');
+        canvasPlane.setAttribute('width', '1.56');
+        canvasPlane.setAttribute('height', '1.96');
+        canvasPlane.setAttribute('class', 'clickable');
+        canvasPlane.setAttribute('material', 'color: #111015; roughness: 0.45; metalness: 0.05');
+        canvasPlane.setAttribute('animation__hover', 'property: scale; startEvents: mouseenter; dur: 180; to: 1.035 1.035 1');
+        canvasPlane.setAttribute('animation__leave', 'property: scale; startEvents: mouseleave; dur: 180; to: 1 1 1');
+        canvasPlane.addEventListener('click', () => openArtworkModal(idx));
+        wrapper.appendChild(canvasPlane);
+
+        // Carrega os PNGs do Google Drive para a parede 3D e para o Modal
+        bindArtworkTextureWithFallback(art, idx, canvasPlane);
+
+        const lampArm = document.createElement('a-box');
+        lampArm.setAttribute('position', '0 1.28 0.22');
+        lampArm.setAttribute('width', '0.06');
+        lampArm.setAttribute('height', '0.06');
+        lampArm.setAttribute('depth', '0.42');
+        lampArm.setAttribute('color', '#1f1e24');
+        wrapper.appendChild(lampArm);
+
+        const lampHead = document.createElement('a-cylinder');
+        lampHead.setAttribute('position', '0 1.24 0.42');
+        lampHead.setAttribute('rotation', '35 0 0');
+        lampHead.setAttribute('radius', '0.08');
+        lampHead.setAttribute('height', '0.18');
+        lampHead.setAttribute('color', '#18171c');
+        wrapper.appendChild(lampHead);
+
+        const spotLight = document.createElement('a-light');
+        spotLight.setAttribute('type', 'point');
+        spotLight.setAttribute('color', art.spotColor);
+        spotLight.setAttribute('intensity', '1.35');
+        spotLight.setAttribute('distance', '4.2');
+        spotLight.setAttribute('position', '0 1.15 0.65');
+        wrapper.appendChild(spotLight);
+
+        const plaque = document.createElement('a-plane');
+        plaque.setAttribute('position', '1.38 -0.25 0.04');
+        plaque.setAttribute('width', '0.82');
+        plaque.setAttribute('height', '0.55');
+        plaque.setAttribute('class', 'clickable');
+        plaque.setAttribute('material', `src: url(${plaqueDataUrl}); roughness: 0.4`);
+        plaque.addEventListener('click', () => openArtworkModal(idx));
+        wrapper.appendChild(plaque);
+
+        galleryContainer.appendChild(wrapper);
+      });
+
+      const streetArtContainer = document.getElementById('wall-street-art');
+      const postersConfig = [
+        { x: -6.58, y: 1.5, z: -5.4, ry: 90, rz: 4, title: 'SHOW HOJE', sub: 'MOTUS RERUM', bg: '#ff007f', fg: '#09080c' },
+        { x: -6.58, y: 2.6, z: -5.8, ry: 90, rz: -6, title: 'ZINE #09', sub: 'SIGNORUS', bg: '#e4e4e7', fg: '#111111' },
+        { x: -6.58, y: 1.7, z: 5.2, ry: 90, rz: -3, title: 'SUBSOLO', sub: 'NOITE PUNK', bg: '#00f3ff', fg: '#09080c' },
+        { x: 6.58, y: 1.6, z: -5.5, ry: -90, rz: -5, title: 'CAOS 66', sub: 'AO VIVO', bg: '#ffbe0b', fg: '#09080c' },
+        { x: 6.58, y: 2.5, z: 5.1, ry: -90, rz: 4, title: 'UNDERGROUND', sub: 'MANIFESTO', bg: '#ff2a2a', fg: '#ffffff' }
+      ];
+
+      postersConfig.forEach(p => {
+        const tex = generatePosterTexture(p.title, p.sub, p.bg, p.fg);
+        const poster = document.createElement('a-plane');
+        poster.setAttribute('position', `${p.x} ${p.y} ${p.z}`);
+        poster.setAttribute('rotation', `0 ${p.ry} ${p.rz}`);
+        poster.setAttribute('width', '0.68');
+        poster.setAttribute('height', '0.95');
+        poster.setAttribute('material', `src: url(${tex}); roughness: 0.85`);
+        streetArtContainer.appendChild(poster);
+      });
+
+      const barProps = document.getElementById('bar-props');
+      const bottleColors = ['#15803d', '#b45309', '#be123c', '#0e7490', '#7e22ce'];
+
+      for (let shelfY of [1.74, 2.44]) {
+        for (let i = -2.3; i <= 2.3; i += 0.34) {
+          if (Math.random() > 0.18) {
+            const bColor = bottleColors[Math.floor(Math.random() * bottleColors.length)];
+            const bottle = document.createElement('a-entity');
+            bottle.setAttribute('position', `${i} ${shelfY} -2.08`);
+
+            const body = document.createElement('a-cylinder');
+            body.setAttribute('radius', '0.048');
+            body.setAttribute('height', '0.24');
+            body.setAttribute('material', `color: ${bColor}; roughness: 0.2; metalness: 0.1; opacity: 0.9`);
+
+            const neck = document.createElement('a-cylinder');
+            neck.setAttribute('position', '0 0.16 0');
+            neck.setAttribute('radius', '0.018');
+            neck.setAttribute('height', '0.1');
+            neck.setAttribute('material', `color: ${bColor}; roughness: 0.2`);
+
+            bottle.appendChild(body);
+            bottle.appendChild(neck);
+            barProps.appendChild(bottle);
+          }
+        }
+      }
+
+      const counterItems = [-2.1, -1.85, -0.4, 0.9, 1.15, 2.2];
+      counterItems.forEach((cx, i) => {
+        if (i % 2 === 0) {
+          const glass = document.createElement('a-cylinder');
+          glass.setAttribute('position', `${cx} 1.24 ${0.05 + (i % 3) * 0.08}`);
+          glass.setAttribute('radius', '0.045');
+          glass.setAttribute('height', '0.13');
+          glass.setAttribute('material', 'color: #00f3ff; emissive: #00f3ff; emissiveIntensity: 0.35; opacity: 0.75; transparent: true');
+          barProps.appendChild(glass);
+        } else {
+          const b = document.createElement('a-cylinder');
+          b.setAttribute('position', `${cx} 1.29 -0.05`);
+          b.setAttribute('radius', '0.045');
+          b.setAttribute('height', '0.24');
+          b.setAttribute('material', 'color: #b45309; roughness: 0.25');
+          barProps.appendChild(b);
+        }
+      });
+
+      [-2.1, -0.7, 0.7, 2.1].forEach(sx => {
+        const stool = document.createElement('a-entity');
+        stool.setAttribute('position', `${sx} 0 0.95`);
+
+        const leg = document.createElement('a-cylinder');
+        leg.setAttribute('position', '0 0.38 0');
+        leg.setAttribute('radius', '0.04');
+        leg.setAttribute('height', '0.76');
+        leg.setAttribute('color', '#27272a');
+        leg.setAttribute('metalness', '0.8');
+
+        const base = document.createElement('a-cylinder');
+        base.setAttribute('position', '0 0.02 0');
+        base.setAttribute('radius', '0.22');
+        base.setAttribute('height', '0.04');
+        base.setAttribute('color', '#18181b');
+
+        const seat = document.createElement('a-cylinder');
+        seat.setAttribute('position', '0 0.77 0');
+        seat.setAttribute('radius', '0.22');
+        seat.setAttribute('height', '0.07');
+        seat.setAttribute('color', '#4c0519');
+        seat.setAttribute('roughness', '0.6');
+
+        stool.appendChild(leg);
+        stool.appendChild(base);
+        stool.appendChild(seat);
+        barProps.appendChild(stool);
+      });
+
+      setupMobileTouchControls();
+    });
+
+    function openArtworkModal(index) {
+      activeArtworkIndex = index;
+      const art = ARTWORKS_DATA[index];
+
+      const modalPreviewImg = document.getElementById('modal-art-preview');
+      const candidates = art.previewUrl.startsWith('data:')
+        ? [art.previewUrl]
+        : [...art.driveUrls, art.fallbackUrl];
+
+      let urlIdx = 0;
+      modalPreviewImg.onerror = () => {
+        urlIdx++;
+        if (urlIdx < candidates.length) {
+          modalPreviewImg.src = candidates[urlIdx];
+        }
+      };
+      modalPreviewImg.src = candidates[0];
+
+      document.getElementById('modal-art-badge').textContent = art.code;
+      document.getElementById('modal-art-badge').style.backgroundColor = art.accentColor;
+      document.getElementById('modal-art-style').textContent = art.style;
+      document.getElementById('modal-art-title').textContent = art.title;
+      document.getElementById('modal-art-artist').textContent = art.artist;
+      document.getElementById('modal-art-year').textContent = art.year;
+      document.getElementById('modal-art-desc').textContent = art.description;
+      document.getElementById('modal-art-quote').textContent = art.quote;
+
+      const teleportBtn = document.getElementById('modal-teleport-btn');
+      teleportBtn.onclick = () => {
+        closeArtworkModal();
+        teleportTo(index);
+      };
+
+      const modal = document.getElementById('artwork-modal');
+      modal.classList.remove('hidden');
+    }
+
+    function closeArtworkModal() {
+      document.getElementById('artwork-modal').classList.add('hidden');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeArtworkModal();
+    });
+
+    function teleportTo(target) {
+      const rig = document.getElementById('player-rig');
+      const cam = document.getElementById('main-camera');
+
+      let pos = { x: 0, y: 0, z: 3.2 };
+      let rotY = 0;
+
+      if (target === 'center') {
+        pos = { x: 0, y: 0, z: 2.2 };
+        rotY = 0;
+      } else if (target === 'bar') {
+        pos = { x: 0, y: 0, z: -3.8 };
+        rotY = 0;
+      } else if (typeof target === 'number' && ARTWORKS_DATA[target]) {
+        pos = ARTWORKS_DATA[target].viewPos;
+        rotY = ARTWORKS_DATA[target].viewRot.y;
+      }
+
+      rig.setAttribute('animation', {
+        property: 'position',
+        to: `${pos.x} ${pos.y} ${pos.z}`,
+        dur: 650,
+        easing: 'easeInOutQuad'
+      });
+
+      rig.setAttribute('rotation', `0 ${rotY} 0`);
+      if (cam && cam.components['look-controls']) {
+        cam.components['look-controls'].yawObject.rotation.y = 0;
+        cam.components['look-controls'].pitchObject.rotation.x = 0;
+      }
+    }
+
+    function setupMobileTouchControls() {
+      const btnFwd = document.getElementById('btn-move-fwd');
+      const btnBack = document.getElementById('btn-move-back');
+      const rig = document.getElementById('player-rig');
+      const cam = document.getElementById('main-camera');
+      let moveInterval = null;
+
+      function startMove(dir) {
+        if (moveInterval) clearInterval(moveInterval);
+        moveInterval = setInterval(() => {
+          const direction = new THREE.Vector3();
+          cam.object3D.getWorldDirection(direction);
+          direction.y = 0;
+          direction.normalize();
+          rig.object3D.position.addScaledVector(direction, -0.08 * dir);
+          rig.object3D.position.x = Math.max(-5.5, Math.min(5.5, rig.object3D.position.x));
+          rig.object3D.position.z = Math.max(-4.8, Math.min(7.5, rig.object3D.position.z));
+        }, 16);
+      }
+
+      function stopMove() {
+        if (moveInterval) {
+          clearInterval(moveInterval);
+          moveInterval = null;
+        }
+      }
+
+      if (btnFwd && btnBack) {
+        ['touchstart', 'mousedown'].forEach(evt => {
+          btnFwd.addEventListener(evt, (e) => { e.preventDefault(); startMove(1); });
+          btnBack.addEventListener(evt, (e) => { e.preventDefault(); startMove(-1); });
+        });
+        ['touchend', 'mouseup', 'mouseleave'].forEach(evt => {
+          btnFwd.addEventListener(evt, stopMove);
+          btnBack.addEventListener(evt, stopMove);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
