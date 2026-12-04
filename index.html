@@ -137,13 +137,16 @@
     <div class="modal-animate punk-grain bg-zinc-950 border-2 neon-magenta-border rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[90vh]">
       
       <!-- Visualização Ampliada da Obra -->
-      <div class="md:w-1/2 bg-black p-4 sm:p-6 flex items-center justify-center border-b md:border-b-0 md:border-r border-zinc-800 relative">
+      <div class="md:w-1/2 bg-black p-4 sm:p-6 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-zinc-800 relative">
         <div class="relative p-2 bg-zinc-900 border border-zinc-700 rounded-lg shadow-inner">
-          <img id="modal-art-preview" referrerpolicy="no-referrer" src="" alt="Visualização ampliada da obra" class="max-h-[45vh] md:max-h-[62vh] w-auto object-contain rounded" />
+          <img id="modal-art-preview" referrerpolicy="no-referrer" src="" alt="Visualização ampliada da obra" class="max-h-[45vh] md:max-h-[58vh] w-auto object-contain rounded" />
           <span id="modal-art-badge" class="absolute -top-3 -left-3 bg-pink-600 text-white font-mono-tech text-[11px] font-bold px-2.5 py-0.5 rounded shadow uppercase">
             OBRA #01
           </span>
         </div>
+        <a id="modal-drive-link" href="https://drive.google.com/drive/folders/1-AH7FsX3BPhnD1JZzeD7_zVH8pRxVr1y" target="_blank" rel="noopener noreferrer" class="mt-3 font-mono-tech text-[11px] text-cyan-400 hover:text-cyan-300 underline">
+          Abrir arquivo original no Google Drive ↗
+        </a>
       </div>
 
       <!-- Ficha Técnica e Ações -->
@@ -204,8 +207,8 @@
   <!-- ===================================================================== -->
   <a-scene
     id="punk-scene"
-    renderer="antialias: true; colorManagement: true; toneMapping: ACESFilmic; exposure: 1.05"
-    fog="type: exponential; color: #09060d; density: 0.042"
+    renderer="antialias: true; colorManagement: true; toneMapping: ACESFilmic; exposure: 1.08"
+    fog="type: exponential; color: #0c0608; density: 0.036"
     vr-mode-ui="enabled: true"
     cursor="rayOrigin: mouse; fuse: false"
     raycaster="objects: .clickable"
@@ -237,14 +240,52 @@
     </a-entity>
 
     <!-- =================================================================== -->
-    <!-- ILUMINAÇÃO ATMOSFÉRICA PUNK (NEON MAGENTA, CIANO, VERMELHO + SPOTS)  -->
+    <!-- ILUMINAÇÃO ATMOSFÉRICA PUNK + CLARÃO DAS CHAMAS NAS LATERAIS        -->
     <!-- =================================================================== -->
-    <a-light type="ambient" color="#22162e" intensity="0.65"></a-light>
+    <a-light type="ambient" color="#291726" intensity="0.72"></a-light>
 
-    <a-light type="point" color="#ff007f" intensity="1.8" distance="14" position="-5.2 3.3 -2"></a-light>
-    <a-light type="point" color="#00f3ff" intensity="1.7" distance="14" position="5.2 3.3 -2"></a-light>
+    <a-light type="point" color="#ff007f" intensity="1.6" distance="14" position="-5.2 3.3 -2"></a-light>
+    <a-light type="point" color="#00f3ff" intensity="1.6" distance="14" position="5.2 3.3 -2"></a-light>
     <a-light type="point" color="#ff1e27" intensity="1.5" distance="12" position="0 3.2 -7.2"></a-light>
-    <a-light type="point" color="#9d00ff" intensity="1.2" distance="12" position="0 3.0 5.5"></a-light>
+    <a-light type="point" color="#9d00ff" intensity="1.15" distance="12" position="0 3.0 5.5"></a-light>
+
+    <!-- Luzes dinâmicas quentes do fogo nas laterais -->
+    <a-light
+      id="fire-light-left-1"
+      type="point"
+      color="#ff5500"
+      intensity="2.1"
+      distance="9"
+      position="-5.8 1.5 -3.8"
+      animation="property: intensity; from: 1.5; to: 2.6; dur: 380; dir: alternate; loop: true; easing: easeInOutSine"
+    ></a-light>
+    <a-light
+      id="fire-light-left-2"
+      type="point"
+      color="#ff7700"
+      intensity="2.0"
+      distance="9"
+      position="-5.8 1.5 3.8"
+      animation="property: intensity; from: 2.4; to: 1.4; dur: 430; dir: alternate; loop: true; easing: easeInOutSine"
+    ></a-light>
+    <a-light
+      id="fire-light-right-1"
+      type="point"
+      color="#ff5500"
+      intensity="2.1"
+      distance="9"
+      position="5.8 1.5 -3.8"
+      animation="property: intensity; from: 2.5; to: 1.5; dur: 410; dir: alternate; loop: true; easing: easeInOutSine"
+    ></a-light>
+    <a-light
+      id="fire-light-right-2"
+      type="point"
+      color="#ff7700"
+      intensity="2.0"
+      distance="9"
+      position="5.8 1.5 3.8"
+      animation="property: intensity; from: 1.6; to: 2.5; dur: 360; dir: alternate; loop: true; easing: easeInOutSine"
+    ></a-light>
 
     <!-- =================================================================== -->
     <!-- ESTRUTURA ARQUITETÔNICA DO BAR PUNK (PISO, TETO, PAREDES)           -->
@@ -285,6 +326,26 @@
     </a-entity>
 
     <!-- =================================================================== -->
+    <!-- EFEITO DE FOGO NAS PAREDES LATERAIS                                 -->
+    <!-- =================================================================== -->
+    <a-entity id="wall-fire-effects"></a-entity>
+
+    <!-- =================================================================== -->
+    <!-- OSSOS DE GRANDES PREDADORES ESPALHADOS PELO CHÃO                    -->
+    <!-- =================================================================== -->
+    <a-entity id="floor-predator-bones"></a-entity>
+
+    <!-- =================================================================== -->
+    <!-- SÍMBOLOS MÁGICOS GRAVADOS NAS PAREDES E NO CHÃO (BRILHO NEON FORTE) -->
+    <!-- =================================================================== -->
+    <a-entity id="glowing-magic-symbols"></a-entity>
+
+    <!-- =================================================================== -->
+    <!-- ARMAS VARIADAS EMPILHADAS AO FUNDO (ATRÁS DO ESPECTADOR NO CENTRO)   -->
+    <!-- =================================================================== -->
+    <a-entity id="rear-stacked-weapons"></a-entity>
+
+    <!-- =================================================================== -->
     <!-- LETREIROS NEON E TUBOS LUMINOSOS NAS PAREDES                        -->
     <!-- =================================================================== -->
     <a-entity id="neon-decor">
@@ -307,7 +368,7 @@
     <a-entity id="wall-street-art"></a-entity>
 
     <!-- =================================================================== -->
-    <!-- BALCÃO DO BAR PUNK RÚSTICO, PRATELEIRAS, GARRAFAS, COPOS & BANQUETAS-->
+    <!-- BALCÃO DO BAR PUNK RÚSTICO, PRATELEIRAS, TROFÉU DO DRAGÃO DOURADO   -->
     <!-- =================================================================== -->
     <a-entity id="punk-bar-area" position="0 0 -6.4">
       <a-box position="0 0.55 0" width="6.2" height="1.1" depth="0.95" color="#1c130e" roughness="0.85"></a-box>
@@ -319,6 +380,9 @@
       <a-box position="0 2.25 -2.1" width="5.4" height="0.06" depth="0.35" color="#1a120d"></a-box>
       <a-box position="0 1.51 -2.05" width="5.2" height="0.02" depth="0.05" material="color: #ff007f; emissive: #ff007f; emissiveIntensity: 2"></a-box>
       <a-box position="0 2.21 -2.05" width="5.2" height="0.02" depth="0.05" material="color: #00f3ff; emissive: #00f3ff; emissiveIntensity: 2"></a-box>
+
+      <!-- Cabeça de Dragão Dourada com Espada Cravada na Mesa do Balcão -->
+      <a-entity id="golden-dragon-trophy" position="0.15 1.17 0.05" rotation="0 12 0"></a-entity>
 
       <a-entity id="bar-props"></a-entity>
     </a-entity>
@@ -365,11 +429,15 @@
   <script>
     /**
      * DADOS DAS QUATRO OBRAS DA EXPOSIÇÃO "SUBSOLO 66" — MOTUS RERUM
+     * Pasta do Google Drive: https://drive.google.com/drive/folders/1-AH7FsX3BPhnD1JZzeD7_zVH8pRxVr1y
      */
+    const DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1-AH7FsX3BPhnD1JZzeD7_zVH8pRxVr1y";
+
     const ARTWORKS_DATA = [
       {
         id: 0,
         code: "OBRA #01",
+        fileName: "TIPOGRAFIA DE PELE.png",
         title: "Tipografia de pele",
         artist: "Motus Rerum",
         year: "2563",
@@ -377,8 +445,7 @@
         accentColor: "#ff007f",
         spotColor: "#ff85c0",
         driveId: "1iDDPB2b1qfI7e24lafEbOK96crZhW04B",
-        driveThumbUrl: "https://lh3.googleusercontent.com/d/1iDDPB2b1qfI7e24lafEbOK96crZhW04B",
-        driveDirectUrl: "https://drive.google.com/uc?export=view&id=1iDDPB2b1qfI7e24lafEbOK96crZhW04B",
+        driveFileUrl: "https://drive.google.com/file/d/1iDDPB2b1qfI7e24lafEbOK96crZhW04B/view?usp=drivesdk",
         description: "Esta é a composição que originou a marca em gravações mágicas utilizadas pelo grupo rebelde Motus Rerum, onde o uso indevido está na anatomia de asas de morcego, estas encontradas nos dragões regentes da Casa Signorus, qual vivem para se rebelarem. Cada letra surge de um dedo ou estrutura da asa, formando o nome da própria casa que rejeitam. Em vista de Devildom possuir língua e formalidade própria, estes recriam para encontrar dentro destes líderes, a arma para enfrentá-los.",
         quote: "“Nas carnes fumegantes, há de caber a ponta de aço.”",
         wallPos: { x: -6.56, y: 2.15, z: -2.2 },
@@ -389,6 +456,7 @@
       {
         id: 1,
         code: "OBRA #02",
+        fileName: "LOGOTIPO - MOTUS RERUM.png",
         title: "LOGOTIPO - MOTUS RERUM",
         artist: "Motus Rerum",
         year: "2565",
@@ -396,8 +464,7 @@
         accentColor: "#00f3ff",
         spotColor: "#8cf9ff",
         driveId: "1KTI5m44dzfYAcPIpW688qhgUXHbiGa8G",
-        driveThumbUrl: "https://lh3.googleusercontent.com/d/1KTI5m44dzfYAcPIpW688qhgUXHbiGa8G",
-        driveDirectUrl: "https://drive.google.com/uc?export=view&id=1KTI5m44dzfYAcPIpW688qhgUXHbiGa8G",
+        driveFileUrl: "https://drive.google.com/file/d/1KTI5m44dzfYAcPIpW688qhgUXHbiGa8G/view?usp=drivesdk",
         description: "Este é o símbolo do grupo, o dragão da Casa Signorus monarca e a espada dos rebeldes - a princípio traria o realismo de obras humanas antigas, mas pensou que utilizar a forma de comunicação e identificação moderna (simplista) poderia ser efetiva em enganar e atrair mais aliados. As cores na criatura e na composição são claramente referentes à bandeira/brasão da Casa real Signorus que rege Devildom, mais uma vez utilizando da face do inimigo para atacar.",
         quote: "“A escolha para aqueles que ora foram queimados dentro de seu lar.”",
         wallPos: { x: -6.56, y: 2.15, z: 1.8 },
@@ -408,6 +475,7 @@
       {
         id: 2,
         code: "OBRA #03",
+        fileName: "SIGNORUS N.02.png",
         title: "SIGNORUS N.02",
         artist: "Motus Rerum",
         year: "2567",
@@ -415,8 +483,7 @@
         accentColor: "#ff2a2a",
         spotColor: "#ff9e80",
         driveId: "1JyIrWFEDpqe2DLopCPA7pXC0Stqh-lVK",
-        driveThumbUrl: "https://lh3.googleusercontent.com/d/1JyIrWFEDpqe2DLopCPA7pXC0Stqh-lVK",
-        driveDirectUrl: "https://drive.google.com/uc?export=view&id=1JyIrWFEDpqe2DLopCPA7pXC0Stqh-lVK",
+        driveFileUrl: "https://drive.google.com/file/d/1JyIrWFEDpqe2DLopCPA7pXC0Stqh-lVK/view?usp=drivesdk",
         description: "Esta obra é a primeira divulgação/chamada do grupo Motus Rerum para aqueles interessados em se juntar ao manifesto e protesto proposto - onde a fera aparece com a espada em sua garganta, referente ao logo identitário do grupo e sua visão. Com a frase 'USQUE AD DENTES INFIGENS.'",
         quote: "“Nem mesmo a mais grossa parede de escamas suportará nossas presas.”",
         wallPos: { x: 6.56, y: 2.15, z: -2.2 },
@@ -427,6 +494,7 @@
       {
         id: 3,
         code: "OBRA #04",
+        fileName: "SIGNORUS N.01.png",
         title: "SIGNORUS N.01",
         artist: "Motus Rerum",
         year: "2566",
@@ -434,8 +502,7 @@
         accentColor: "#ffbe0b",
         spotColor: "#ffe28a",
         driveId: "1gbTGb4L65RWD6umFyac-9tZub8AIHoPu",
-        driveThumbUrl: "https://lh3.googleusercontent.com/d/1gbTGb4L65RWD6umFyac-9tZub8AIHoPu",
-        driveDirectUrl: "https://drive.google.com/uc?export=view&id=1gbTGb4L65RWD6umFyac-9tZub8AIHoPu",
+        driveFileUrl: "https://drive.google.com/file/d/1gbTGb4L65RWD6umFyac-9tZub8AIHoPu/view?usp=drivesdk",
         description: "Esta obra é um dos formatos de manifesto do grupo Motus Rerum - onde a fera vibrante é a grande catalisadora da cobiça e fogo descontrolado. Com as frases 'MORDEMUS QUIDEM' e 'CONTRA OMNES FORMAS IMPERII'.",
         quote: "“Sem vitória, sem asas.”",
         wallPos: { x: 6.56, y: 2.15, z: 1.8 },
@@ -527,9 +594,6 @@
       return canvas.toDataURL('image/jpeg', 0.85);
     }
 
-    /**
-     * Fallback procedural caso alguma URL do Google Drive falhe por CORS ou permissão offline
-     */
     function generateArtworkFallbackCanvas(index) {
       const canvas = document.createElement('canvas');
       canvas.width = 800;
@@ -799,13 +863,840 @@
     }
 
     /**
-     * Carrega a imagem PNG do Google Drive tanto para o Modal (sem bloqueio CORS)
-     * quanto para a textura WebGL 3D (com tentativa de endpoints CORS e proxy fallback)
+     * Gera texturas de fogo translúcidas (3 variações de chama) para as paredes laterais
+     */
+    function createFlameTexture(seedOffset) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 384;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, 256, 384);
+
+      const tongues = [
+        { cx: 128, w: 96, h: 330, sway: (seedOffset % 3 - 1) * 18 },
+        { cx: 74,  w: 62, h: 250, sway: -16 + seedOffset * 5 },
+        { cx: 182, w: 66, h: 270, sway: 16 - seedOffset * 4 }
+      ];
+
+      tongues.forEach(t => {
+        const grad = ctx.createLinearGradient(t.cx, 380, t.cx + t.sway, 380 - t.h);
+        grad.addColorStop(0.0, 'rgba(255, 250, 200, 0.96)');
+        grad.addColorStop(0.22, 'rgba(255, 195, 20, 0.90)');
+        grad.addColorStop(0.55, 'rgba(255, 75, 0, 0.72)');
+        grad.addColorStop(0.82, 'rgba(190, 18, 0, 0.35)');
+        grad.addColorStop(1.0, 'rgba(80, 0, 0, 0)');
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(t.cx - t.w * 0.5, 384);
+        ctx.bezierCurveTo(
+          t.cx - t.w * 0.65, 384 - t.h * 0.35,
+          t.cx - t.w * 0.25 + t.sway * 0.5, 384 - t.h * 0.72,
+          t.cx + t.sway, 384 - t.h
+        );
+        ctx.bezierCurveTo(
+          t.cx + t.w * 0.25 + t.sway * 0.5, 384 - t.h * 0.72,
+          t.cx + t.w * 0.65, 384 - t.h * 0.35,
+          t.cx + t.w * 0.5, 384
+        );
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      for (let i = 0; i < 22; i++) {
+        const sx = 45 + Math.random() * 166;
+        const sy = 20 + Math.random() * 260;
+        const sr = 1.5 + Math.random() * 3.2;
+        ctx.fillStyle = Math.random() > 0.4 ? 'rgba(255, 215, 70, 0.85)' : 'rgba(255, 95, 15, 0.8)';
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      return canvas.toDataURL('image/png');
+    }
+
+    /**
+     * Popula efeito de fogo ao longo das paredes laterais esquerda e direita (sem cobrir os quadros)
+     */
+    function buildSideWallsFire() {
+      const container = document.getElementById('wall-fire-effects');
+      const flameTexList = [
+        createFlameTexture(0),
+        createFlameTexture(1),
+        createFlameTexture(2)
+      ];
+
+      const fireSpots = [
+        { z: -7.6, h: 2.3, w: 1.5 },
+        { z: -6.1, h: 2.7, w: 1.7 },
+        { z: -4.5, h: 2.5, w: 1.6 },
+        { z: -0.2, h: 2.4, w: 1.5 },
+        { z: 4.1,  h: 2.8, w: 1.7 },
+        { z: 5.8,  h: 2.4, w: 1.6 },
+        { z: 7.4,  h: 2.6, w: 1.6 }
+      ];
+
+      ['left', 'right'].forEach((side, sIdx) => {
+        const baseX = side === 'left' ? -6.54 : 6.54;
+        const rotY = side === 'left' ? 90 : -90;
+
+        fireSpots.forEach((spot, idx) => {
+          const tex1 = flameTexList[(idx + sIdx) % flameTexList.length];
+          const tex2 = flameTexList[(idx + sIdx + 1) % flameTexList.length];
+          const dur1 = 320 + ((idx * 53 + sIdx * 37) % 190);
+          const dur2 = 290 + ((idx * 71 + sIdx * 29) % 180);
+
+          const flameMain = document.createElement('a-plane');
+          flameMain.setAttribute('position', `${baseX} ${spot.h * 0.5} ${spot.z}`);
+          flameMain.setAttribute('rotation', `0 ${rotY} 0`);
+          flameMain.setAttribute('width', `${spot.w}`);
+          flameMain.setAttribute('height', `${spot.h}`);
+          flameMain.setAttribute(
+            'material',
+            `src: url(${tex1}); shader: flat; transparent: true; blending: additive; depthWrite: false; side: double; opacity: 0.92`
+          );
+          flameMain.setAttribute(
+            'animation__flicker',
+            `property: scale; from: 0.94 0.92 1; to: 1.07 1.12 1; dur: ${dur1}; dir: alternate; loop: true; easing: easeInOutSine`
+          );
+          container.appendChild(flameMain);
+
+          const offsetX = side === 'left' ? baseX + 0.14 : baseX - 0.14;
+          const flameCross = document.createElement('a-plane');
+          flameCross.setAttribute('position', `${offsetX} ${spot.h * 0.44} ${spot.z + 0.15}`);
+          flameCross.setAttribute('rotation', `0 ${rotY + (side === 'left' ? -18 : 18)} 0`);
+          flameCross.setAttribute('width', `${spot.w * 0.85}`);
+          flameCross.setAttribute('height', `${spot.h * 0.88}`);
+          flameCross.setAttribute(
+            'material',
+            `src: url(${tex2}); shader: flat; transparent: true; blending: additive; depthWrite: false; side: double; opacity: 0.82`
+          );
+          flameCross.setAttribute(
+            'animation__flicker2',
+            `property: scale; from: 1.05 1.08 1; to: 0.92 0.88 1; dur: ${dur2}; dir: alternate; loop: true; easing: easeInOutSine`
+          );
+          container.appendChild(flameCross);
+
+          const ember = document.createElement('a-box');
+          ember.setAttribute('position', `${baseX} 0.06 ${spot.z}`);
+          ember.setAttribute('width', '0.16');
+          ember.setAttribute('height', '0.12');
+          ember.setAttribute('depth', `${spot.w * 0.75}`);
+          ember.setAttribute('material', 'color: #ff4500; emissive: #ff5500; emissiveIntensity: 2.2; roughness: 0.9');
+          container.appendChild(ember);
+        });
+      });
+    }
+
+    /**
+     * Constrói a cabeça de dragão dourada com espada cravada em cima da mesa do balcão
+     */
+    function buildGoldenDragonWithSword() {
+      const root = document.getElementById('golden-dragon-trophy');
+
+      const goldMat = 'color: #eab308; emissive: #713f12; emissiveIntensity: 0.25; metalness: 0.88; roughness: 0.22';
+      const darkGoldMat = 'color: #b45309; emissive: #451a03; emissiveIntensity: 0.2; metalness: 0.85; roughness: 0.32';
+      const hornMat = 'color: #fde047; metalness: 0.92; roughness: 0.18';
+      const fangMat = 'color: #fef9c3; metalness: 0.4; roughness: 0.25';
+
+      const pedestal = document.createElement('a-cylinder');
+      pedestal.setAttribute('position', '0 0.03 0');
+      pedestal.setAttribute('radius', '0.32');
+      pedestal.setAttribute('height', '0.06');
+      pedestal.setAttribute('material', 'color: #18181b; metalness: 0.8; roughness: 0.35');
+      root.appendChild(pedestal);
+
+      const pedestalTrim = document.createElement('a-torus');
+      pedestalTrim.setAttribute('position', '0 0.06 0');
+      pedestalTrim.setAttribute('rotation', '90 0 0');
+      pedestalTrim.setAttribute('radius', '0.31');
+      pedestalTrim.setAttribute('radius-tubular', '0.014');
+      pedestalTrim.setAttribute('material', goldMat);
+      root.appendChild(pedestalTrim);
+
+      const headGroup = document.createElement('a-entity');
+      headGroup.setAttribute('position', '0 0.22 0.02');
+      headGroup.setAttribute('rotation', '8 0 -4');
+
+      const cranium = document.createElement('a-box');
+      cranium.setAttribute('position', '0 0.04 -0.05');
+      cranium.setAttribute('width', '0.28');
+      cranium.setAttribute('height', '0.22');
+      cranium.setAttribute('depth', '0.32');
+      cranium.setAttribute('material', goldMat);
+      headGroup.appendChild(cranium);
+
+      const browCrest = document.createElement('a-box');
+      browCrest.setAttribute('position', '0 0.14 0.03');
+      browCrest.setAttribute('rotation', '14 0 0');
+      browCrest.setAttribute('width', '0.22');
+      browCrest.setAttribute('height', '0.08');
+      browCrest.setAttribute('depth', '0.28');
+      browCrest.setAttribute('material', hornMat);
+      headGroup.appendChild(browCrest);
+
+      const upperSnout = document.createElement('a-box');
+      upperSnout.setAttribute('position', '0 0.03 0.24');
+      upperSnout.setAttribute('rotation', '4 0 0');
+      upperSnout.setAttribute('width', '0.20');
+      upperSnout.setAttribute('height', '0.13');
+      upperSnout.setAttribute('depth', '0.30');
+      upperSnout.setAttribute('material', goldMat);
+      headGroup.appendChild(upperSnout);
+
+      const snoutTip = document.createElement('a-box');
+      snoutTip.setAttribute('position', '0 0.04 0.39');
+      snoutTip.setAttribute('width', '0.16');
+      snoutTip.setAttribute('height', '0.11');
+      snoutTip.setAttribute('depth', '0.09');
+      snoutTip.setAttribute('material', darkGoldMat);
+      headGroup.appendChild(snoutTip);
+
+      const lowerJaw = document.createElement('a-box');
+      lowerJaw.setAttribute('position', '0 -0.09 0.18');
+      lowerJaw.setAttribute('rotation', '22 0 0');
+      lowerJaw.setAttribute('width', '0.16');
+      lowerJaw.setAttribute('height', '0.07');
+      lowerJaw.setAttribute('depth', '0.32');
+      lowerJaw.setAttribute('material', darkGoldMat);
+      headGroup.appendChild(lowerJaw);
+
+      [-0.065, 0.065].forEach(fx => {
+        const upperFang = document.createElement('a-cone');
+        upperFang.setAttribute('position', `${fx} -0.05 0.34`);
+        upperFang.setAttribute('rotation', '180 0 0');
+        upperFang.setAttribute('radius-bottom', '0.018');
+        upperFang.setAttribute('height', '0.07');
+        upperFang.setAttribute('material', fangMat);
+        headGroup.appendChild(upperFang);
+
+        const lowerFang = document.createElement('a-cone');
+        lowerFang.setAttribute('position', `${fx * 0.85} -0.03 0.30`);
+        lowerFang.setAttribute('rotation', '18 0 0');
+        lowerFang.setAttribute('radius-bottom', '0.014');
+        lowerFang.setAttribute('height', '0.055');
+        lowerFang.setAttribute('material', fangMat);
+        headGroup.appendChild(lowerFang);
+      });
+
+      [-0.12, 0.12].forEach(ex => {
+        const brow = document.createElement('a-box');
+        brow.setAttribute('position', `${ex} 0.11 0.11`);
+        brow.setAttribute('rotation', `10 ${ex > 0 ? -18 : 18} ${ex > 0 ? -15 : 15}`);
+        brow.setAttribute('width', '0.09');
+        brow.setAttribute('height', '0.05');
+        brow.setAttribute('depth', '0.16');
+        brow.setAttribute('material', darkGoldMat);
+        headGroup.appendChild(brow);
+
+        const eye = document.createElement('a-sphere');
+        eye.setAttribute('position', `${ex * 1.05} 0.07 0.13`);
+        eye.setAttribute('radius', '0.024');
+        eye.setAttribute('material', 'color: #ff2a00; emissive: #ff4500; emissiveIntensity: 2.2');
+        headGroup.appendChild(eye);
+      });
+
+      [-1, 1].forEach(dir => {
+        const hornBase = document.createElement('a-cone');
+        hornBase.setAttribute('position', `${dir * 0.13} 0.22 -0.18`);
+        hornBase.setAttribute('rotation', `-52 ${dir * 18} ${dir * -12}`);
+        hornBase.setAttribute('radius-bottom', '0.045');
+        hornBase.setAttribute('radius-top', '0.018');
+        hornBase.setAttribute('height', '0.34');
+        hornBase.setAttribute('material', hornMat);
+        headGroup.appendChild(hornBase);
+
+        const hornTip = document.createElement('a-cone');
+        hornTip.setAttribute('position', `${dir * 0.21} 0.34 -0.36`);
+        hornTip.setAttribute('rotation', `-68 ${dir * 24} ${dir * -15}`);
+        hornTip.setAttribute('radius-bottom', '0.022');
+        hornTip.setAttribute('radius-top', '0.003');
+        hornTip.setAttribute('height', '0.24');
+        hornTip.setAttribute('material', hornMat);
+        headGroup.appendChild(hornTip);
+
+        const cheekHorn = document.createElement('a-cone');
+        cheekHorn.setAttribute('position', `${dir * 0.17} 0.02 -0.14`);
+        cheekHorn.setAttribute('rotation', `-75 ${dir * 38} 0`);
+        cheekHorn.setAttribute('radius-bottom', '0.028');
+        cheekHorn.setAttribute('radius-top', '0.004');
+        cheekHorn.setAttribute('height', '0.22');
+        cheekHorn.setAttribute('material', darkGoldMat);
+        headGroup.appendChild(cheekHorn);
+      });
+
+      root.appendChild(headGroup);
+
+      const swordGroup = document.createElement('a-entity');
+      swordGroup.setAttribute('position', '0.02 0.38 -0.02');
+      swordGroup.setAttribute('rotation', '-16 14 -14');
+
+      const blade = document.createElement('a-box');
+      blade.setAttribute('position', '0 0.16 0');
+      blade.setAttribute('width', '0.055');
+      blade.setAttribute('height', '0.62');
+      blade.setAttribute('depth', '0.016');
+      blade.setAttribute('material', 'color: #e2e8f0; emissive: #38bdf8; emissiveIntensity: 0.12; metalness: 0.95; roughness: 0.15');
+      swordGroup.appendChild(blade);
+
+      const fuller = document.createElement('a-box');
+      fuller.setAttribute('position', '0 0.18 0');
+      fuller.setAttribute('width', '0.018');
+      fuller.setAttribute('height', '0.48');
+      fuller.setAttribute('depth', '0.020');
+      fuller.setAttribute('material', 'color: #475569; metalness: 0.9; roughness: 0.25');
+      swordGroup.appendChild(fuller);
+
+      const crossguard = document.createElement('a-box');
+      crossguard.setAttribute('position', '0 0.47 0');
+      crossguard.setAttribute('width', '0.28');
+      crossguard.setAttribute('height', '0.032');
+      crossguard.setAttribute('depth', '0.045');
+      crossguard.setAttribute('material', hornMat);
+      swordGroup.appendChild(crossguard);
+
+      [-0.14, 0.14].forEach(gx => {
+        const guardTip = document.createElement('a-cone');
+        guardTip.setAttribute('position', `${gx} 0.47 0`);
+        guardTip.setAttribute('rotation', `0 0 ${gx > 0 ? -90 : 90}`);
+        guardTip.setAttribute('radius-bottom', '0.022');
+        guardTip.setAttribute('height', '0.05');
+        guardTip.setAttribute('material', goldMat);
+        swordGroup.appendChild(guardTip);
+      });
+
+      const grip = document.createElement('a-cylinder');
+      grip.setAttribute('position', '0 0.57 0');
+      grip.setAttribute('radius', '0.022');
+      grip.setAttribute('height', '0.18');
+      grip.setAttribute('material', 'color: #450a0a; roughness: 0.7; metalness: 0.2');
+      swordGroup.appendChild(grip);
+
+      const pommel = document.createElement('a-octahedron');
+      pommel.setAttribute('position', '0 0.68 0');
+      pommel.setAttribute('radius', '0.036');
+      pommel.setAttribute('material', hornMat);
+      swordGroup.appendChild(pommel);
+
+      root.appendChild(swordGroup);
+
+      const trophyLight = document.createElement('a-light');
+      trophyLight.setAttribute('type', 'point');
+      trophyLight.setAttribute('color', '#fde047');
+      trophyLight.setAttribute('intensity', '1.45');
+      trophyLight.setAttribute('distance', '3.5');
+      trophyLight.setAttribute('position', '0.15 0.95 0.55');
+      root.appendChild(trophyLight);
+    }
+
+    /**
+     * Espalha ossos grandes de predadores (crânios com presas, costelas e fêmures) pelo chão
+     */
+    function buildFloorPredatorBones() {
+      const container = document.getElementById('floor-predator-bones');
+      const boneMat = 'color: #d6cfc2; roughness: 0.78; metalness: 0.05';
+      const oldBoneMat = 'color: #bfb5a2; roughness: 0.85; metalness: 0.04';
+
+      function createLargeFemur(x, z, rotY, scale) {
+        const bone = document.createElement('a-entity');
+        bone.setAttribute('position', `${x} ${0.045 * scale} ${z}`);
+        bone.setAttribute('rotation', `0 ${rotY} 0`);
+        bone.setAttribute('scale', `${scale} ${scale} ${scale}`);
+
+        const shaft = document.createElement('a-cylinder');
+        shaft.setAttribute('rotation', '0 0 90');
+        shaft.setAttribute('radius', '0.032');
+        shaft.setAttribute('height', '0.78');
+        shaft.setAttribute('material', boneMat);
+        bone.appendChild(shaft);
+
+        [-0.39, 0.39].forEach(endX => {
+          [-0.025, 0.025].forEach(endZ => {
+            const condyle = document.createElement('a-sphere');
+            condyle.setAttribute('position', `${endX} 0.005 ${endZ}`);
+            condyle.setAttribute('radius', '0.052');
+            condyle.setAttribute('material', oldBoneMat);
+            bone.appendChild(condyle);
+          });
+        });
+
+        container.appendChild(bone);
+      }
+
+      function createRibcageCluster(x, z, rotY, scale) {
+        const cluster = document.createElement('a-entity');
+        cluster.setAttribute('position', `${x} 0.02 ${z}`);
+        cluster.setAttribute('rotation', `0 ${rotY} 0`);
+        cluster.setAttribute('scale', `${scale} ${scale} ${scale}`);
+
+        for (let v = 0; v < 5; v++) {
+          const vz = (v - 2) * 0.16;
+          const vertebra = document.createElement('a-cylinder');
+          vertebra.setAttribute('position', `0 0.05 ${vz}`);
+          vertebra.setAttribute('rotation', '90 0 0');
+          vertebra.setAttribute('radius', '0.048');
+          vertebra.setAttribute('height', '0.11');
+          vertebra.setAttribute('material', oldBoneMat);
+          cluster.appendChild(vertebra);
+
+          const spineProcess = document.createElement('a-box');
+          spineProcess.setAttribute('position', `0 0.11 ${vz}`);
+          spineProcess.setAttribute('width', '0.025');
+          spineProcess.setAttribute('height', '0.10');
+          spineProcess.setAttribute('depth', '0.06');
+          spineProcess.setAttribute('material', boneMat);
+          cluster.appendChild(spineProcess);
+
+          [-1, 1].forEach(side => {
+            const rib = document.createElement('a-torus');
+            rib.setAttribute('position', `${side * 0.24} 0.04 ${vz}`);
+            rib.setAttribute('rotation', `72 ${side * 15} ${side * -25}`);
+            rib.setAttribute('radius', '0.32');
+            rib.setAttribute('radius-tubular', '0.018');
+            rib.setAttribute('arc', '135');
+            rib.setAttribute('material', boneMat);
+            cluster.appendChild(rib);
+          });
+        }
+
+        container.appendChild(cluster);
+      }
+
+      function createPredatorSkull(x, z, rotY, scale) {
+        const skull = document.createElement('a-entity');
+        skull.setAttribute('position', `${x} ${0.11 * scale} ${z}`);
+        skull.setAttribute('rotation', `6 ${rotY} -8`);
+        skull.setAttribute('scale', `${scale} ${scale} ${scale}`);
+
+        const cranium = document.createElement('a-box');
+        cranium.setAttribute('position', '0 0.04 -0.06');
+        cranium.setAttribute('width', '0.26');
+        cranium.setAttribute('height', '0.18');
+        cranium.setAttribute('depth', '0.28');
+        cranium.setAttribute('material', boneMat);
+        skull.appendChild(cranium);
+
+        const snout = document.createElement('a-box');
+        snout.setAttribute('position', '0 0.01 0.18');
+        snout.setAttribute('width', '0.17');
+        snout.setAttribute('height', '0.11');
+        snout.setAttribute('depth', '0.24');
+        snout.setAttribute('material', oldBoneMat);
+        skull.appendChild(snout);
+
+        [-0.095, 0.095].forEach(ox => {
+          const orbit = document.createElement('a-sphere');
+          orbit.setAttribute('position', `${ox} 0.05 0.05`);
+          orbit.setAttribute('radius', '0.042');
+          orbit.setAttribute('material', 'color: #141115; roughness: 0.95');
+          skull.appendChild(orbit);
+        });
+
+        [-0.055, 0.055].forEach(fx => {
+          const fang = document.createElement('a-cone');
+          fang.setAttribute('position', `${fx} -0.07 0.25`);
+          fang.setAttribute('rotation', '175 0 0');
+          fang.setAttribute('radius-bottom', '0.018');
+          fang.setAttribute('height', '0.095');
+          fang.setAttribute('material', 'color: #ebe5d8; roughness: 0.5');
+          skull.appendChild(fang);
+        });
+
+        container.appendChild(skull);
+      }
+
+      createPredatorSkull(-2.3, -3.5, 42, 1.25);
+      createRibcageCluster(-2.8, -4.1, 28, 1.15);
+      createLargeFemur(-1.8, -3.1, -35, 1.2);
+      createLargeFemur(-2.6, -2.9, 64, 1.05);
+
+      createPredatorSkull(2.5, 3.2, -135, 1.3);
+      createRibcageCluster(3.1, 3.8, -50, 1.2);
+      createLargeFemur(2.1, 3.7, 22, 1.25);
+      createLargeFemur(2.9, 2.7, -75, 1.1);
+
+      createRibcageCluster(-2.4, 4.4, 15, 1.1);
+      createLargeFemur(-1.7, 4.8, 48, 1.25);
+      createLargeFemur(-3.1, 4.0, -20, 1.15);
+
+      createPredatorSkull(2.3, -4.2, -48, 1.15);
+      createLargeFemur(1.8, -3.6, 55, 1.2);
+      createLargeFemur(2.8, -4.6, -15, 1.1);
+
+      createLargeFemur(-0.9, 0.6, 18, 1.1);
+      createLargeFemur(1.3, -0.8, -42, 1.15);
+    }
+
+    /**
+     * Gera textura de símbolo mágico brilhante (círculos, runas, triângulos e estrelas arcanas)
+     */
+    function generateMagicSymbolTexture(primaryHex, glowHex, variant) {
+      const size = 512;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, size, size);
+
+      const cx = size / 2;
+      const cy = size / 2;
+
+      ctx.save();
+      ctx.strokeStyle = primaryHex;
+      ctx.fillStyle = primaryHex;
+      ctx.shadowColor = glowHex;
+      ctx.shadowBlur = 32;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Círculos concêntricos externos
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 212, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 186, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Estrela / geometria interna de acordo com a variante
+      ctx.lineWidth = 6;
+      const points = variant % 2 === 0 ? 6 : 5;
+      const rOuter = 168;
+      const rInner = 78;
+
+      ctx.beginPath();
+      for (let i = 0; i < points * 2; i++) {
+        const angle = (i * Math.PI) / points - Math.PI / 2;
+        const r = i % 2 === 0 ? rOuter : rInner;
+        const px = cx + Math.cos(angle) * r;
+        const py = cy + Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+
+      // Anel interno e glifos radiais gravados
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 64, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const runeCount = 12;
+      for (let i = 0; i < runeCount; i++) {
+        const a = (i * Math.PI * 2) / runeCount;
+        const x1 = cx + Math.cos(a) * 188;
+        const y1 = cy + Math.sin(a) * 188;
+        const x2 = cx + Math.cos(a) * 210;
+        const y2 = cy + Math.sin(a) * 210;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        const rx = cx + Math.cos(a + 0.14) * 199;
+        const ry = cy + Math.sin(a + 0.14) * 199;
+        ctx.beginPath();
+        ctx.arc(rx, ry, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Símbolo central
+      if (variant % 3 === 0) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 42);
+        ctx.lineTo(cx + 38, cy + 28);
+        ctx.lineTo(cx - 38, cy + 28);
+        ctx.closePath();
+        ctx.stroke();
+      } else if (variant % 3 === 1) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 46);
+        ctx.lineTo(cx, cy + 46);
+        ctx.moveTo(cx - 34, cy - 12);
+        ctx.lineTo(cx, cy + 16);
+        ctx.lineTo(cx + 34, cy - 12);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(cx - 36, cy - 36);
+        ctx.lineTo(cx + 36, cy + 36);
+        ctx.moveTo(cx + 36, cy - 36);
+        ctx.lineTo(cx - 36, cy + 36);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+      return canvas.toDataURL('image/png');
+    }
+
+    /**
+     * Posiciona símbolos mágicos com brilho neon forte nas paredes e no chão
+     */
+    function buildGlowingMagicSymbols() {
+      const container = document.getElementById('glowing-magic-symbols');
+
+      const texCyan = generateMagicSymbolTexture('#80faff', '#00f3ff', 0);
+      const texMagenta = generateMagicSymbolTexture('#ff99cc', '#ff007f', 1);
+      const texViolet = generateMagicSymbolTexture('#d8a6ff', '#a855f7', 2);
+      const texCrimson = generateMagicSymbolTexture('#ff8a8a', '#ff1e27', 1);
+
+      // Símbolos no chão (com brilho neon forte)
+      const floorSymbols = [
+        { x: 0,     z: 3.2,  size: 3.1, tex: texCyan,    lightColor: '#00f3ff', pulseDur: 2400 },
+        { x: -2.9,  z: 0.2,  size: 2.3, tex: texMagenta, lightColor: '#ff007f', pulseDur: 2800 },
+        { x: 2.9,   z: 0.2,  size: 2.3, tex: texViolet,  lightColor: '#a855f7', pulseDur: 2600 },
+        { x: 0,     z: -2.2, size: 2.5, tex: texCrimson, lightColor: '#ff1e27', pulseDur: 2200 }
+      ];
+
+      floorSymbols.forEach((sym, idx) => {
+        const plane = document.createElement('a-plane');
+        plane.setAttribute('position', `${sym.x} 0.018 ${sym.z}`);
+        plane.setAttribute('rotation', `-90 0 ${idx * 35}`);
+        plane.setAttribute('width', `${sym.size}`);
+        plane.setAttribute('height', `${sym.size}`);
+        plane.setAttribute(
+          'material',
+          `src: url(${sym.tex}); shader: flat; transparent: true; blending: additive; depthWrite: false; opacity: 0.96`
+        );
+        plane.setAttribute(
+          'animation__glow',
+          `property: scale; from: 0.97 0.97 1; to: 1.04 1.04 1; dur: ${sym.pulseDur}; dir: alternate; loop: true; easing: easeInOutSine`
+        );
+        container.appendChild(plane);
+
+        const glowLight = document.createElement('a-light');
+        glowLight.setAttribute('type', 'point');
+        glowLight.setAttribute('color', sym.lightColor);
+        glowLight.setAttribute('intensity', '1.75');
+        glowLight.setAttribute('distance', '5.5');
+        glowLight.setAttribute('position', `${sym.x} 0.55 ${sym.z}`);
+        container.appendChild(glowLight);
+      });
+
+      // Símbolos gravados nas paredes (parede traseira ao fundo em +Z, paredes laterais e parede do bar)
+      const wallSymbols = [
+        // Parede de fundo (atrás do espectador no centro, voltada para -Z)
+        { x: -3.6,  y: 2.1, z: 8.54, rx: 0, ry: 180, rz: 0,  size: 2.2, tex: texMagenta, dur: 2500 },
+        { x: 3.6,   y: 2.1, z: 8.54, rx: 0, ry: 180, rz: 0,  size: 2.2, tex: texCyan,    dur: 2700 },
+        { x: 0,     y: 1.15, z: 8.54, rx: 0, ry: 180, rz: 0, size: 1.8, tex: texViolet,  dur: 2300 },
+        // Parede esquerda
+        { x: -6.55, y: 2.2, z: -4.2, rx: 0, ry: 90,  rz: 0,  size: 1.7, tex: texCyan,    dur: 2600 },
+        { x: -6.55, y: 2.2, z: 3.8,  rx: 0, ry: 90,  rz: 0,  size: 1.7, tex: texMagenta, dur: 2400 },
+        // Parede direita
+        { x: 6.55,  y: 2.2, z: -4.2, rx: 0, ry: -90, rz: 0,  size: 1.7, tex: texViolet,  dur: 2500 },
+        { x: 6.55,  y: 2.2, z: 3.8,  rx: 0, ry: -90, rz: 0,  size: 1.7, tex: texCyan,    dur: 2750 },
+        // Parede do fundo do bar (-Z)
+        { x: -3.2,  y: 2.5, z: -8.54, rx: 0, ry: 0,  rz: 0,  size: 1.8, tex: texMagenta, dur: 2450 },
+        { x: 3.2,   y: 2.5, z: -8.54, rx: 0, ry: 0,  rz: 0,  size: 1.8, tex: texCyan,    dur: 2650 }
+      ];
+
+      wallSymbols.forEach(ws => {
+        const wPlane = document.createElement('a-plane');
+        wPlane.setAttribute('position', `${ws.x} ${ws.y} ${ws.z}`);
+        wPlane.setAttribute('rotation', `${ws.rx} ${ws.ry} ${ws.rz}`);
+        wPlane.setAttribute('width', `${ws.size}`);
+        wPlane.setAttribute('height', `${ws.size}`);
+        wPlane.setAttribute(
+          'material',
+          `src: url(${ws.tex}); shader: flat; transparent: true; blending: additive; depthWrite: false; opacity: 0.98`
+        );
+        wPlane.setAttribute(
+          'animation__pulse',
+          `property: opacity; from: 0.78; to: 1.0; dur: ${ws.dur}; dir: alternate; loop: true; easing: easeInOutSine`
+        );
+        container.appendChild(wPlane);
+      });
+    }
+
+    /**
+     * Constrói armas variadas empilhadas ao fundo (atrás de onde o espectador aparece no centro: +Z)
+     */
+    function buildRearStackedWeapons() {
+      const container = document.getElementById('rear-stacked-weapons');
+
+      const steelMat = 'color: #cbd5e1; metalness: 0.9; roughness: 0.22';
+      const darkIronMat = 'color: #334155; metalness: 0.85; roughness: 0.38';
+      const woodMat = 'color: #3b2314; roughness: 0.82; metalness: 0.08';
+      const leatherMat = 'color: #271212; roughness: 0.75; metalness: 0.15';
+      const featherMat = 'color: #f43f5e; emissive: #be123c; emissiveIntensity: 0.35; roughness: 0.6';
+
+      function createSwordProp(x, y, z, rx, ry, rz, scale = 1) {
+        const sw = document.createElement('a-entity');
+        sw.setAttribute('position', `${x} ${y} ${z}`);
+        sw.setAttribute('rotation', `${rx} ${ry} ${rz}`);
+        sw.setAttribute('scale', `${scale} ${scale} ${scale}`);
+
+        const blade = document.createElement('a-box');
+        blade.setAttribute('position', '0 0.55 0');
+        blade.setAttribute('width', '0.065');
+        blade.setAttribute('height', '1.05');
+        blade.setAttribute('depth', '0.018');
+        blade.setAttribute('material', steelMat);
+        sw.appendChild(blade);
+
+        const tip = document.createElement('a-cone');
+        tip.setAttribute('position', '0 1.14 0');
+        tip.setAttribute('radius-bottom', '0.046');
+        tip.setAttribute('radius-top', '0.004');
+        tip.setAttribute('height', '0.14');
+        tip.setAttribute('material', steelMat);
+        sw.appendChild(tip);
+
+        const guard = document.createElement('a-box');
+        guard.setAttribute('position', '0 0.02 0');
+        guard.setAttribute('width', '0.32');
+        guard.setAttribute('height', '0.04');
+        guard.setAttribute('depth', '0.05');
+        guard.setAttribute('material', darkIronMat);
+        sw.appendChild(guard);
+
+        const grip = document.createElement('a-cylinder');
+        grip.setAttribute('position', '0 -0.11 0');
+        grip.setAttribute('radius', '0.026');
+        grip.setAttribute('height', '0.22');
+        grip.setAttribute('material', leatherMat);
+        sw.appendChild(grip);
+
+        const pommel = document.createElement('a-sphere');
+        pommel.setAttribute('position', '0 -0.24 0');
+        pommel.setAttribute('radius', '0.045');
+        pommel.setAttribute('material', darkIronMat);
+        sw.appendChild(pommel);
+
+        container.appendChild(sw);
+      }
+
+      function createAxeProp(x, y, z, rx, ry, rz, doubleBit = false, scale = 1) {
+        const ax = document.createElement('a-entity');
+        ax.setAttribute('position', `${x} ${y} ${z}`);
+        ax.setAttribute('rotation', `${rx} ${ry} ${rz}`);
+        ax.setAttribute('scale', `${scale} ${scale} ${scale}`);
+
+        const shaft = document.createElement('a-cylinder');
+        shaft.setAttribute('position', '0 0.55 0');
+        shaft.setAttribute('radius', '0.032');
+        shaft.setAttribute('height', '1.25');
+        shaft.setAttribute('material', woodMat);
+        ax.appendChild(shaft);
+
+        const headBase = document.createElement('a-box');
+        headBase.setAttribute('position', '0 1.05 0');
+        headBase.setAttribute('width', doubleBit ? '0.46' : '0.28');
+        headBase.setAttribute('height', '0.12');
+        headBase.setAttribute('depth', '0.04');
+        headBase.setAttribute('material', darkIronMat);
+        ax.appendChild(headBase);
+
+        const bladeRight = document.createElement('a-box');
+        bladeRight.setAttribute('position', '0.17 1.05 0');
+        bladeRight.setAttribute('rotation', '0 0 -10');
+        bladeRight.setAttribute('width', '0.14');
+        bladeRight.setAttribute('height', '0.30');
+        bladeRight.setAttribute('depth', '0.022');
+        bladeRight.setAttribute('material', steelMat);
+        ax.appendChild(bladeRight);
+
+        if (doubleBit) {
+          const bladeLeft = document.createElement('a-box');
+          bladeLeft.setAttribute('position', '-0.17 1.05 0');
+          bladeLeft.setAttribute('rotation', '0 0 10');
+          bladeLeft.setAttribute('width', '0.14');
+          bladeLeft.setAttribute('height', '0.30');
+          bladeLeft.setAttribute('depth', '0.022');
+          bladeLeft.setAttribute('material', steelMat);
+          ax.appendChild(bladeLeft);
+        }
+
+        container.appendChild(ax);
+      }
+
+      function createArrowStack(x, y, z, rx, ry, rz, count = 9, scale = 1) {
+        const bundle = document.createElement('a-entity');
+        bundle.setAttribute('position', `${x} ${y} ${z}`);
+        bundle.setAttribute('rotation', `${rx} ${ry} ${rz}`);
+        bundle.setAttribute('scale', `${scale} ${scale} ${scale}`);
+
+        for (let i = 0; i < count; i++) {
+          const ang = (i * Math.PI * 2) / count;
+          const r = 0.045;
+          const ox = Math.cos(ang) * r;
+          const oz = Math.sin(ang) * r;
+
+          const arrow = document.createElement('a-entity');
+          arrow.setAttribute('position', `${ox} 0 ${oz}`);
+          arrow.setAttribute('rotation', `${(i % 3 - 1) * 4} ${i * 25} ${(i % 2 === 0 ? 1 : -1) * 3}`);
+
+          const rod = document.createElement('a-cylinder');
+          rod.setAttribute('position', '0 0.45 0');
+          rod.setAttribute('radius', '0.008');
+          rod.setAttribute('height', '0.92');
+          rod.setAttribute('material', woodMat);
+          arrow.appendChild(rod);
+
+          const head = document.createElement('a-cone');
+          head.setAttribute('position', '0 0.94 0');
+          head.setAttribute('radius-bottom', '0.024');
+          head.setAttribute('radius-top', '0.002');
+          head.setAttribute('height', '0.08');
+          head.setAttribute('material', steelMat);
+          arrow.appendChild(head);
+
+          const fletch = document.createElement('a-box');
+          fletch.setAttribute('position', '0 0.06 0');
+          fletch.setAttribute('width', '0.036');
+          fletch.setAttribute('height', '0.12');
+          fletch.setAttribute('depth', '0.006');
+          fletch.setAttribute('material', featherMat);
+          arrow.appendChild(fletch);
+
+          bundle.appendChild(arrow);
+        }
+
+        const strap = document.createElement('a-torus');
+        strap.setAttribute('position', '0 0.42 0');
+        strap.setAttribute('rotation', '90 0 0');
+        strap.setAttribute('radius', '0.068');
+        strap.setAttribute('radius-tubular', '0.012');
+        strap.setAttribute('material', leatherMat);
+        bundle.appendChild(strap);
+
+        container.appendChild(bundle);
+      }
+
+      // Pilhas de espadas, machados e flechas ao fundo (+Z, atrás da posição inicial do espectador em z=3.2)
+      createSwordProp(-1.9, 0.52, 7.7, -14, 18, -12, 1.15);
+      createSwordProp(-1.6, 0.48, 7.65, -18, -12, 14, 1.05);
+      createSwordProp(-1.35, 0.55, 7.75, -10, 8, -22, 1.1);
+
+      createAxeProp(-0.65, 0.58, 7.75, -12, 22, -16, true, 1.15);
+      createAxeProp(-0.25, 0.52, 7.7, -16, -15, 18, false, 1.1);
+
+      createArrowStack(0.45, 0.12, 7.72, -14, 10, 12, 10, 1.15);
+      createArrowStack(0.85, 0.10, 7.68, -22, -18, -16, 8, 1.05);
+
+      createSwordProp(1.55, 0.54, 7.7, -12, -24, 16, 1.15);
+      createAxeProp(2.05, 0.56, 7.75, -15, 14, -18, true, 1.12);
+      createSwordProp(2.45, 0.50, 7.68, -18, -8, 22, 1.05);
+
+      // Armas deitadas/empilhadas rente ao chão no fundo
+      createSwordProp(-1.05, 0.05, 7.15, 90, 28, 0, 1.1);
+      createAxeProp(1.25, 0.06, 7.22, 90, -34, 0, true, 1.05);
+      createArrowStack(0.05, 0.08, 7.18, 86, 12, 0, 7, 1.05);
+    }
+
+    /**
+     * Gera URLs diretas do Google Drive para exibição das obras na cena 3D e no modal externo
      */
     function getDriveUrls(driveId) {
       return [
-        `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`,
         `https://lh3.googleusercontent.com/d/${driveId}=w1600`,
+        `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`,
         `https://drive.google.com/uc?export=view&id=${driveId}`
       ];
     }
@@ -814,34 +1705,32 @@
       const urls = getDriveUrls(art.driveId);
       const fallbackDataUrl = generateArtworkFallbackCanvas(idx);
 
-      // Para o Modal (<img> HTML comum sem crossorigin), a primeira URL do Drive carrega direto
       art.driveUrls = urls;
       art.previewUrl = urls[0];
       art.fallbackUrl = fallbackDataUrl;
 
-      // Para o WebGL 3D (A-Frame), precisamos de uma imagem carregada com crossOrigin = 'anonymous'
-      const corsCandidates = [
+      const candidates = [
         `https://lh3.googleusercontent.com/d/${art.driveId}=w1600`,
         `https://drive.google.com/thumbnail?id=${art.driveId}&sz=w1600`,
-        `https://corsproxy.io/?${encodeURIComponent(`https://drive.google.com/uc?export=download&id=${art.driveId}`)}`
+        `https://corsproxy.io/?${encodeURIComponent(`https://lh3.googleusercontent.com/d/${art.driveId}=w1600`)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://drive.google.com/uc?export=download&id=${art.driveId}`)}`
       ];
 
       let attempt = 0;
       const tryLoadWebGLTexture = () => {
-        if (attempt >= corsCandidates.length) {
-          canvasPlane.setAttribute('material', `src: url(${fallbackDataUrl}); roughness: 0.45; metalness: 0.05`);
+        if (attempt >= candidates.length) {
+          canvasPlane.setAttribute('material', `src: url(${fallbackDataUrl}); shader: flat; roughness: 0.45; metalness: 0.05`);
           return;
         }
 
         const testImg = new Image();
         testImg.crossOrigin = 'anonymous';
         testImg.referrerPolicy = 'no-referrer';
-        const currentUrl = corsCandidates[attempt++];
+        const currentUrl = candidates[attempt++];
 
         testImg.onload = () => {
           if (testImg.naturalWidth > 0) {
             try {
-              // Converte via canvas local para garantir compatibilidade total com A-Frame/WebGL
               const offscreen = document.createElement('canvas');
               offscreen.width = testImg.naturalWidth;
               offscreen.height = testImg.naturalHeight;
@@ -849,9 +1738,15 @@
               octx.drawImage(testImg, 0, 0);
               const safeDataUrl = offscreen.toDataURL('image/png');
               art.previewUrl = safeDataUrl;
-              canvasPlane.setAttribute('material', `src: url(${safeDataUrl}); roughness: 0.45; metalness: 0.05; transparent: true`);
+              canvasPlane.setAttribute(
+                'material',
+                `src: url(${safeDataUrl}); color: #ffffff; shader: flat; transparent: true`
+              );
             } catch (err) {
-              canvasPlane.setAttribute('material', `src: url(${currentUrl}); roughness: 0.45; metalness: 0.05; transparent: true`);
+              canvasPlane.setAttribute(
+                'material',
+                `src: url(${currentUrl}); color: #ffffff; shader: flat; transparent: true`
+              );
             }
           } else {
             tryLoadWebGLTexture();
@@ -884,6 +1779,12 @@
       const frontNeonTex = generateNeonSignTexture('MOTUS RERUM', 'RESISTÊNCIA CULTURAL', '#00f3ff', '#ff007f');
       document.getElementById('neon-sign-front').setAttribute('material', `src: url(${frontNeonTex}); shader: flat; transparent: true`);
 
+      buildSideWallsFire();
+      buildFloorPredatorBones();
+      buildGlowingMagicSymbols();
+      buildRearStackedWeapons();
+      buildGoldenDragonWithSword();
+
       const galleryContainer = document.getElementById('gallery-artworks');
 
       ARTWORKS_DATA.forEach((art, idx) => {
@@ -910,19 +1811,17 @@
         frameNeon.setAttribute('material', `color: ${art.accentColor}; emissive: ${art.accentColor}; emissiveIntensity: 0.9`);
         wrapper.appendChild(frameNeon);
 
-        // Plano da obra na parede 3D
         const canvasPlane = document.createElement('a-plane');
         canvasPlane.setAttribute('position', '0 0 0.075');
         canvasPlane.setAttribute('width', '1.56');
         canvasPlane.setAttribute('height', '1.96');
         canvasPlane.setAttribute('class', 'clickable');
-        canvasPlane.setAttribute('material', 'color: #111015; roughness: 0.45; metalness: 0.05');
+        canvasPlane.setAttribute('material', `src: url(${generateArtworkFallbackCanvas(idx)}); color: #ffffff; shader: flat`);
         canvasPlane.setAttribute('animation__hover', 'property: scale; startEvents: mouseenter; dur: 180; to: 1.035 1.035 1');
         canvasPlane.setAttribute('animation__leave', 'property: scale; startEvents: mouseleave; dur: 180; to: 1 1 1');
         canvasPlane.addEventListener('click', () => openArtworkModal(idx));
         wrapper.appendChild(canvasPlane);
 
-        // Carrega os PNGs do Google Drive para a parede 3D e para o Modal
         bindArtworkTextureWithFallback(art, idx, canvasPlane);
 
         const lampArm = document.createElement('a-box');
@@ -1009,7 +1908,7 @@
         }
       }
 
-      const counterItems = [-2.1, -1.85, -0.4, 0.9, 1.15, 2.2];
+      const counterItems = [-2.35, -1.95, -1.55, 1.55, 1.95, 2.35];
       counterItems.forEach((cx, i) => {
         if (i % 2 === 0) {
           const glass = document.createElement('a-cylinder');
@@ -1067,7 +1966,7 @@
 
       const modalPreviewImg = document.getElementById('modal-art-preview');
       const candidates = art.previewUrl.startsWith('data:')
-        ? [art.previewUrl]
+        ? [art.previewUrl, ...art.driveUrls, art.fallbackUrl]
         : [...art.driveUrls, art.fallbackUrl];
 
       let urlIdx = 0;
@@ -1078,6 +1977,11 @@
         }
       };
       modalPreviewImg.src = candidates[0];
+
+      const driveLinkEl = document.getElementById('modal-drive-link');
+      if (driveLinkEl) {
+        driveLinkEl.href = art.driveFileUrl || DRIVE_FOLDER_URL;
+      }
 
       document.getElementById('modal-art-badge').textContent = art.code;
       document.getElementById('modal-art-badge').style.backgroundColor = art.accentColor;
